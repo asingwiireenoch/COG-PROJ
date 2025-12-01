@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+:root {
+  /* Green / White theme */
+  --bg-1: #f3fff4;
+  /* subtle mint */
+  --primary-1: #10b981;
+  /* emerald */
+  --primary-2: #059669;
+  /* darker emerald */
+  --accent: #34d399;
+  /* light accent */
+  --muted: #54656a;
+  /* neutral muted */
+  --card-bg: #ffffff;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: linear-gradient(180deg, var(--bg-1) 0%, #f7fff9 100%);
+  color: #111827;
+
+  body {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.6) 100%),
+      radial-gradient(circle at 10% 10%, rgba(5, 150, 105, 0.03), transparent 20%),
+      repeating-linear-gradient(45deg, rgba(16, 24, 40, 0.01) 0px, rgba(16, 24, 40, 0.01) 1px, transparent 1px, transparent 8px);
+    background-blend-mode: normal, screen, overlay;
+  }
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.App {
+  text-align: left;
+
+  .hero-title,
+  .MuiTypography-h2 {
+    text-shadow: 0 6px 24px rgba(46, 56, 90, 0.18);
+  }
+}
+
+.rec-image {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(5, 150, 105, 0.08));
+  display: block;
+}
+
+/* Hero styling fallback (MUI uses sx, but these help global consistency) */
+.hero-title {
+  .rec-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+    font-weight: 700;
+  }
+
+  letter-spacing: -0.5px;
+}
+
+/* Buttons and interactive elements */
+button,
+.MuiButton-root,
+a {
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiCard-root:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 18px 40px rgba(16, 24, 40, 0.12);
+}
+
+/* Card subtle elevation */
+.MuiPaper-root,
+.MuiCard-root {
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+}
+
+/* Smooth transitions for interactive UI */
+:focus {
+  outline: 3px solid rgba(16, 185, 129, 0.18);
+  outline-offset: 2px;
+}
+
+* {
+  transition: color 180ms ease, background-color 220ms ease, border-color 200ms ease, box-shadow 220ms ease;
+}
+
+/* Scrollbar (modern subtle look) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.9));
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle pulse for attention elements */
+@keyframes pulse-soft {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.14);
+  }
+
+  70% {
+    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.pulse-soft {
+  animation: pulse-soft 2.6s infinite;
+}
+
+/* Accessible helper classes */
+.muted {
+  color: var(--muted);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* Responsive container tweaks */
+.container-pad {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Simple utility for centered content */
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Small screens: tighten hero spacing */
+@media (max-width: 600px) {
+  .hero-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* Hero decorative blob and subtle patterns */
+.hero-decor {
+  position: absolute;
+  right: -6%;
+  top: -6%;
+  width: 520px;
+  height: 520px;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15), transparent 20%), radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.08), transparent 18%), linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.22));
+  filter: blur(30px) saturate(110%);
+  border-radius: 48% 52% 60% 40% / 40% 60% 40% 60%;
+  transform: rotate(-12deg);
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+
+/* small decorative stars / books using pseudo elements */
+.hero-decor::before,
+.hero-decor::after {
+  content: '';
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05));
+  border-radius: 20px;
+  transform: rotate(12deg);
+  left: 12%;
+  top: 12%;
+  opacity: 0.7;
+}
+
+/* authentication gate overlay styling adjustments (paper look) */
+.MuiPaper-root[data-auth-gate] {
+  backdrop-filter: blur(4px);
+}
+
+/* Hero emoji styling to make them pop */
+h1 span[role="img"],
+.hero-emoji {
+  font-size: 1.05em;
+  margin-right: 6px;
+  transform: translateY(2px);
+}
+
+/* Card accent stripe for learning resources */
+.MuiCard-root::before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  background: linear-gradient(180deg, var(--primary-1), var(--primary-2));
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* Article and quiz buttons accent */
+.MuiPaper-root .MuiButton-contained {
+  background: linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%);
+  color: white;
+}
+
+/* Improve contrast for small muted text */
+.MuiTypography-root.muted {
+  color: #475569;
+}
+
+/* Slightly larger chip styles for readability */
+.MuiChip-root {
+  font-weight: 600;
+}

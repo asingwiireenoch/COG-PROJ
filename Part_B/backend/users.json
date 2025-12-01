@@ -1,0 +1,56 @@
+{
+  "tester": {
+    "username": "tester",
+    "password_hash": "scrypt:32768:8:1$GzBG2JdFDOYbJnwz$50890e2c28a8d876747fc6bda6ef724b2afe0391a077befac1324ea026d20c12d6f58edae3e74824e4c553bd7390cdaccceb98b1468b75b1e1cf627ea0ca0dbf",
+    "created_at": "2025-11-29T11:36:01.671211"
+  },
+  "Enoch": {
+    "username": "Enoch",
+    "password_hash": "scrypt:32768:8:1$WxHf3gqKmnWtS2uA$7e8fec982faa21b1a68c5b90064b8d2da90c4e18cb74f25c75b75fda994bbead71de58748013c8673c77837423d76a595e98e652f568559016e1b090af45b798",
+    "created_at": "2025-11-29T11:44:22.027101",
+    "refresh_tokens": [
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbm9jaCIsImlhdCI6MTc2NDQxNzEyNCwiZXhwIjoxNzY1MDIxOTI0LCJ0eXBlIjoicmVmcmVzaCJ9.8gO-wRYgD-AH5ec6X4Z5LvfCeL0BdG9OfRKGyDyJAmc",
+        "created_at": "2025-11-29T11:52:04.963825"
+      },
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbm9jaCIsImlhdCI6MTc2NDQxODMzNCwiZXhwIjoxNzY1MDIzMTM0LCJ0eXBlIjoicmVmcmVzaCJ9.TRPykKjcvANPsTatNjbre_pNgcg0_FacCu9gD0ztndw",
+        "created_at": "2025-11-29T12:12:14.150024"
+      },
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbm9jaCIsImlhdCI6MTc2NDQxODQ1MiwiZXhwIjoxNzY1MDIzMjUyLCJ0eXBlIjoicmVmcmVzaCJ9.NSmNxbC0iZ0K6tqw_QxE9_pjXTJav9OrXcCLxXWLm6Q",
+        "created_at": "2025-11-29T12:14:12.085104"
+      },
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbm9jaCIsImlhdCI6MTc2NDQzODM2NCwiZXhwIjoxNzY1MDQzMTY0LCJ0eXBlIjoicmVmcmVzaCJ9.x3gyJPeHiWhfUeGxeEk6AL5wkKdzv02m6ey-W2Mk4yA",
+        "created_at": "2025-11-29T17:46:04.036483"
+      }
+    ]
+  },
+  "inttester": {
+    "username": "inttester",
+    "password_hash": "scrypt:32768:8:1$sjaLNmnu9IyFA1aR$2b04e9e00faf46860d054e0b570238b79b8120ffeac3db00fc6d31cd4f98e350ed3fa869cf3200627101e69e61d27374414cd43b3045d3f77d519ab7996f8fa9",
+    "created_at": "2025-11-29T12:00:37.836669",
+    "refresh_tokens": [
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJpbnR0ZXN0ZXIiLCJpYXQiOjE3NjQ0MTc2MzgsImV4cCI6MTc2NTAyMjQzOCwidHlwZSI6InJlZnJlc2gifQ.94erfh2ZjEZzdVg9jCWRv6zdJQqk6zWrmlxsLOgH1vo",
+        "created_at": "2025-11-29T12:00:38.044568"
+      },
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJpbnR0ZXN0ZXIiLCJpYXQiOjE3NjQ0MTc3MTEsImV4cCI6MTc2NTAyMjUxMSwidHlwZSI6InJlZnJlc2gifQ.S4TXE6GVo5LMxzcqVr6JOU0oa5lHc8b_8g9qKI81gTs",
+        "created_at": "2025-11-29T12:01:51.533553"
+      }
+    ]
+  },
+  "Enocha": {
+    "username": "Enocha",
+    "password_hash": "scrypt:32768:8:1$n1iIubWcZzTNsWqC$606787ec9682bb5678d0224be94d5bb8378aba11de7dc406d18e652cb1e8aff9ca0c3a543ddaf0bf939e1d4da4d745e3b3dd3fb56573a9a7c9f5f86bcc14a410",
+    "created_at": "2025-11-29T18:20:09.600149",
+    "refresh_tokens": [
+      {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFbm9jaGEiLCJpYXQiOjE3NjQ0NDA0MTAsImV4cCI6MTc2NTA0NTIxMCwidHlwZSI6InJlZnJlc2gifQ.dKBFYmcaq4kRyQUjVgX1PT3Ksh6ZNeRb7Xit50M1YI0",
+        "created_at": "2025-11-29T18:20:10.367144"
+      }
+    ]
+  }
+}

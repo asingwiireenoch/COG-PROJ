@@ -1,0 +1,12 @@
+{
+  "name": "cog-proj",
+  "version": "1.0.0",
+  "description": "This project implements a cognitive agent for personalized educational recommendations, specifically designed to help students understand complex topics and their relevance to local Ugandan contexts.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
