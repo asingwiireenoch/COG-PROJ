@@ -1,4 +1,9 @@
 # Task A2: System Architecture & Cognitive Design
+## MILESTONE ONE - Part A [10 Marks]
+
+**Milestone:** System Blueprint & Data Pipeline  
+**Component:** Problem Analysis & System Design  
+**Status:** ✅ Complete
 
 ## 1. System Architecture Overview
 
@@ -59,17 +64,60 @@ The system follows a three-tier architecture:
   - FeedbackCollector: User feedback for learning module
 
 #### Backend (Flask)
-- **API Endpoints**:
-  - `/api/query` - Process user queries
-  - `/api/recommend` - Get personalized recommendations
-  - `/api/feedback` - Submit user feedback
-  - `/api/concepts` - Get related concepts from knowledge graph
+- **Core Cognitive API Endpoints**:
+  - `GET /api/health` - Health check endpoint
+  - `POST /api/query` - Process user queries through understanding pipeline
+  - `POST /api/recommend` - Get personalized learning recommendations
+  - `POST /api/answer` - Get direct answers from knowledge sources
+  - `POST /api/all-solutions` - Get combined recommendations and direct answers
+  - `GET /api/concepts/<concept_name>` - Get concept information from knowledge graph
+  - `POST /api/feedback` - Submit user feedback for learning module
+  - `GET /api/learning/insights` - Get learning insights and analytics
+  
+- **Authentication Endpoints**:
+  - `POST /api/auth/register` - User registration
+  - `POST /api/auth/login` - User login with JWT tokens
+  - `POST /api/auth/refresh` - Refresh access token
+  - `POST /api/auth/logout` - User logout
+  - `GET /api/me` - Get current user profile (requires auth)
+  
+- **Quiz Management Endpoints** (Admin):
+  - `GET /api/quizzes` - List all quizzes
+  - `GET /api/quizzes/<quiz_id>` - Get specific quiz
+  - `POST /api/quizzes` - Create new quiz (requires auth)
+  - `PUT /api/quizzes/<quiz_id>` - Update quiz (requires auth)
+  - `DELETE /api/quizzes/<quiz_id>` - Delete quiz (requires auth)
+  
+- **Data Management**:
+  - `POST /api/data/enrich` - Enrich educational content from open sources (requires auth)
 
 #### Cognitive Processing Layer
-- **Understand Module**: NLP processing, intent extraction
-- **Reason Module**: Knowledge graph querying, recommendation logic
-- **Learn Module**: Feedback processing, model refinement
-- **Interact Module**: Response generation, explanation creation
+- **Understand Module** (`understanding_engine.py`, `semantic_engine.py`):
+  - Intent Classification: MultinomialNB classifier for query intent (explain, recommend, compare, apply, learn)
+  - Entity Extraction: spaCy-based NER for academic concepts, named entities, noun phrases
+  - Semantic Embedding: Sentence-BERT (all-MiniLM-L6-v2) for semantic understanding
+  - Context Detection: Identifies local context requirements (e.g., "Uganda", "local")
+  - Learning Level Detection: Determines user's learning level (beginner, intermediate, advanced)
+  
+- **Reason Module** (`reasoning_engine.py`, `knowledge_graph.py`):
+  - Knowledge Graph Engine: NetworkX-based directed graph for concept relationships
+  - Content Matching: Vector similarity search using semantic embeddings
+  - Path Builder: Graph traversal algorithm for learning path construction with prerequisites
+  - Relevance Scorer: Multi-factor scoring (semantic similarity, local context, difficulty level)
+  - Query Answering: Direct answer extraction from knowledge sources (`query_answering.py`)
+  
+- **Learn Module** (`learning_service.py`):
+  - Feedback Logger: Tracks user interactions, ratings, and completion status
+  - Weight Updater: Adjusts recommendation scores based on user feedback
+  - Performance Monitor: Tracks recommendation effectiveness and learning insights
+  - Concept Popularity: Monitors which concepts are most frequently queried
+  - Resource Rating Aggregation: Maintains average ratings for learning resources
+  
+- **Interact Module** (integrated in `reasoning_engine.py`):
+  - Response Generator: Natural language explanations for recommendations
+  - Learning Path Summary: Creates structured learning sequences
+  - Explanation Builder: Human-readable reasoning explanations
+  - UI Adapter: Formats responses for frontend display
 
 ## 2. Cognitive Processing Pipeline
 
@@ -207,7 +255,64 @@ USER QUERY INPUT
 3. **Explanation Builder**: Creates human-readable reasoning explanations
 4. **UI Adapter**: Formats responses for frontend display
 
-## 3. Data Flow Architecture
+## 3. Service Architecture
+
+### 3.1 Backend Service Structure
+
+The cognitive processing layer is implemented as modular services:
+
+```
+Part_B/backend/services/
+├── understanding_engine.py    # UNDERSTAND pillar
+│   ├── IntentClassifier       # Query intent classification
+│   └── EntityExtractor        # Concept and entity extraction
+├── semantic_engine.py         # UNDERSTAND pillar
+│   └── SemanticEngine        # Semantic embeddings (Sentence-BERT)
+├── knowledge_graph.py         # REASON pillar
+│   └── KnowledgeGraph        # NetworkX-based knowledge graph
+├── reasoning_engine.py        # REASON pillar
+│   └── ReasoningEngine       # Recommendation and path building
+├── learning_service.py        # LEARN pillar
+│   └── LearningService       # Feedback processing and adaptation
+├── query_answering.py         # REASON/INTERACT pillar
+│   └── QueryAnsweringService # Direct answer extraction
+├── data_enrichment.py         # Data management
+│   └── DataEnrichmentService  # Content enrichment from open sources
+└── auth_service.py            # Authentication
+    └── JWT-based auth         # User registration, login, token management
+```
+
+### 3.2 Service Interactions
+
+```
+User Query
+    │
+    ▼
+[Understanding Engine] → Intent + Entities + Embedding
+    │
+    ▼
+[Semantic Engine] → Query Embedding
+    │
+    ▼
+[Knowledge Graph] → Concept Relationships
+    │
+    ▼
+[Reasoning Engine] → Recommendations + Learning Path
+    │
+    ▼
+[Query Answering Service] → Direct Answers (optional)
+    │
+    ▼
+[Learning Service] → Score Adjustment (based on feedback)
+    │
+    ▼
+Response Generation → Formatted Output
+    │
+    ▼
+User Feedback → [Learning Service] → Model Refinement
+```
+
+## 4. Data Flow Architecture
 
 ### 3.1 Query Processing Flow
 
@@ -249,7 +354,7 @@ Relationships:
   - EXPLAINS: "Video: Quantum Basics" → EXPLAINS → "Quantum Computing"
 ```
 
-## 4. Technology Stack
+## 5. Technology Stack
 
 ### 4.1 Frontend
 - **React**: UI framework
@@ -265,39 +370,121 @@ Relationships:
 - **Redis**: Caching (optional)
 
 ### 4.3 Cognitive Processing
-- **spaCy**: NLP and NER
-- **transformers**: BERT, Sentence-BERT models
-- **sentence-transformers**: Semantic embeddings
-- **NetworkX**: Knowledge graph implementation
-- **scikit-learn**: ML utilities
-- **numpy/pandas**: Data processing
+- **spaCy**: NLP and Named Entity Recognition (en_core_web_sm model)
+- **sentence-transformers**: Semantic embeddings (all-MiniLM-L6-v2 model)
+- **scikit-learn**: ML utilities (TfidfVectorizer, MultinomialNB for intent classification)
+- **NetworkX**: Knowledge graph implementation (directed graph for concept relationships)
+- **numpy/pandas**: Data processing and numerical operations
+- **PyJWT**: JWT token generation and validation for authentication
+- **wikipedia/beautifulsoup4/requests**: Data enrichment from open sources
 
 ### 4.4 Data Storage
-- **JSON files**: Educational content metadata
-- **Pickle files**: Trained models
-- **GraphML/JSON**: Knowledge graph serialization
-- **SQLite** (optional): User feedback and logs
+- **JSON files**: 
+  - `educational_content.json`: Educational content metadata
+  - `user_feedback.json`: User feedback and interaction logs
+  - `users.json`: User authentication data
+  - `quizzes.json`: Quiz content and metadata
+  - `concept_info.json`: Concept information and relationships
+- **Pickle files**: 
+  - `understanding_engine.pkl`: Trained intent classifier and entity extractor
+  - Model embeddings and weights
+- **GraphML/JSON**: Knowledge graph serialization (`knowledge_graph.graphml`, `knowledge_graph.json`)
 
-## 5. API Design
+## 6. API Design
 
-### 5.1 Endpoints
+### 5.1 Core Cognitive Endpoints
 
 **POST /api/query**
-- Input: `{"query": "Explain quantum computing..."}`
-- Output: `{"intent": "...", "entities": [...], "embedding": [...]}`
+- **Purpose**: Process user query through understanding pipeline
+- **Input**: `{"query": "Explain quantum computing and show relevance to Uganda"}`
+- **Output**: 
+  ```json
+  {
+    "query": "...",
+    "intent": "explain",
+    "intent_confidence": 0.85,
+    "concepts": ["quantum computing"],
+    "key_words": ["quantum", "computing", "uganda"],
+    "requires_local_context": true,
+    "learning_level": "intermediate",
+    "embedding": [...],
+    "noun_phrases": [...],
+    "named_entities": [...]
+  }
+  ```
 
 **POST /api/recommend**
-- Input: `{"query_embedding": [...], "entities": [...], "user_level": "intermediate"}`
-- Output: `{"learning_path": [...], "explanations": {...}}`
+- **Purpose**: Get personalized learning recommendations
+- **Input**: `{"query": "...", "query_embedding": [...], "concepts": [...], "requires_local_context": true, "learning_level": "intermediate"}`
+- **Output**: 
+  ```json
+  {
+    "query": "...",
+    "recommendations": [...],
+    "learning_path": [...],
+    "explanation": "...",
+    "total_results": 10
+  }
+  ```
 
-**POST /api/feedback**
-- Input: `{"recommendation_id": "...", "rating": 5, "completed": true}`
-- Output: `{"status": "success"}`
+**POST /api/answer**
+- **Purpose**: Get direct answers from knowledge sources
+- **Input**: `{"query": "What is quantum computing?"}`
+- **Output**: 
+  ```json
+  {
+    "query": "...",
+    "answers": [...],
+    "key_words": [...],
+    "technical_terms": [...]
+  }
+  ```
+
+**POST /api/all-solutions**
+- **Purpose**: Get combined recommendations and direct answers
+- **Input**: `{"query": "...", "embedding": [...], "concepts": [...], "requires_local_context": true, "learning_level": "intermediate"}`
+- **Output**: 
+  ```json
+  {
+    "query": "...",
+    "total_solutions": 15,
+    "solutions": [...],
+    "key_words": [...],
+    "technical_terms": [...]
+  }
+  ```
 
 **GET /api/concepts/{concept_name}**
-- Output: `{"concept": "...", "related": [...], "prerequisites": [...]}`
+- **Purpose**: Get concept information from knowledge graph
+- **Output**: 
+  ```json
+  {
+    "concept": "...",
+    "related": [...],
+    "prerequisites": [...],
+    "resources": [...]
+  }
+  ```
 
-## 6. Security and Scalability Considerations
+**POST /api/feedback**
+- **Purpose**: Submit user feedback for learning module (LEARN pillar)
+- **Input**: `{"recommendation_id": "...", "rating": 5, "completed": true, "feedback": "...", "concepts": [...], "intent": "...", "learning_level": "intermediate"}`
+- **Output**: `{"status": "success", "message": "...", "feedback_id": 1}`
+
+**GET /api/learning/insights**
+- **Purpose**: Get learning insights and analytics (LEARN pillar)
+- **Output**: 
+  ```json
+  {
+    "total_feedback": 10,
+    "average_rating": 4.2,
+    "popular_concepts": [...],
+    "learning_level_distribution": {...},
+    "intent_success_rates": {...}
+  }
+  ```
+
+## 7. Security and Scalability Considerations
 
 ### 6.1 Security
 - Input validation and sanitization
@@ -311,7 +498,7 @@ Relationships:
 - Model loading optimization
 - Database indexing for content search
 
-## 7. Cognitive Architecture Validation
+## 8. Cognitive Architecture Validation
 
 This architecture explicitly implements all four cognitive pillars:
 
@@ -325,6 +512,7 @@ The system demonstrates true cognitive behavior by:
 - Reasoning over structured knowledge
 - Learning from user interactions
 - Communicating complex reasoning clearly
+
 
 
 

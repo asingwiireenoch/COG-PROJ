@@ -359,13 +359,37 @@ def auth_login():
         if not user:
             return jsonify({'error': 'Invalid username or password'}), 401
 
-        token = generate_token(user)
-        refresh = generate_refresh_token(user)
+        # Ensure user has username
+        if not user.get('username'):
+            import traceback
+            print(f"Error: User object missing username: {user}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Invalid user data'}), 500
+
+        try:
+            token = generate_token(user)
+        except Exception as e:
+            import traceback
+            print(f"Error generating token: {e}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Failed to generate access token'}), 500
+
+        try:
+            refresh = generate_refresh_token(user)
+        except Exception as e:
+            import traceback
+            print(f"Error generating refresh token: {e}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Failed to generate refresh token'}), 500
+
         # set refresh token as HttpOnly cookie (secure=False for localhost/dev)
         resp = jsonify({'status': 'success', 'token': token, 'username': user.get('username')})
         resp.set_cookie('refresh_token', refresh, httponly=True, samesite='Lax', secure=False, max_age=JWT_REFRESH_EXP_SECONDS)
         return resp, 200
     except Exception as e:
+        import traceback
+        print(f"Error in auth_login: {e}")
+        print(traceback.format_exc())
         return jsonify({'error': 'Login failed. Please try again.'}), 500
 
 
@@ -383,17 +407,44 @@ def auth_refresh():
         if not valid_user:
             return jsonify({'error': 'invalid refresh token'}), 401
 
+        # Ensure user has username
+        if not valid_user.get('username'):
+            import traceback
+            print(f"Error: User object missing username in refresh: {valid_user}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Invalid user data'}), 500
+
         # rotate refresh token: revoke old and issue new
-        revoke_refresh_token(refresh_token)
-        new_refresh = generate_refresh_token(valid_user)
+        try:
+            revoke_refresh_token(refresh_token)
+        except Exception as e:
+            print(f"Warning: Could not revoke old refresh token: {e}")
+        
+        try:
+            new_refresh = generate_refresh_token(valid_user)
+        except Exception as e:
+            import traceback
+            print(f"Error generating refresh token: {e}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Failed to generate refresh token'}), 500
 
         # issue a fresh access token
-        new_token = generate_token(valid_user)
+        try:
+            new_token = generate_token(valid_user)
+        except Exception as e:
+            import traceback
+            print(f"Error generating access token: {e}")
+            print(traceback.format_exc())
+            return jsonify({'error': 'Failed to generate access token'}), 500
+        
         resp = jsonify({'status': 'success', 'token': new_token})
         resp.set_cookie('refresh_token', new_refresh, httponly=True, samesite='Lax', secure=False, max_age=JWT_REFRESH_EXP_SECONDS)
         return resp, 200
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        import traceback
+        print(f"Error in auth_refresh: {e}")
+        print(traceback.format_exc())
+        return jsonify({'error': 'Internal server error during token refresh'}), 500
 
 
 @app.route('/api/auth/logout', methods=['POST'])

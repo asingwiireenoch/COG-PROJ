@@ -1,4 +1,9 @@
 # Task A1: Problem Analysis Document
+## MILESTONE ONE - Part A [10 Marks]
+
+**Milestone:** System Blueprint & Data Pipeline  
+**Component:** Problem Analysis & System Design  
+**Status:** ✅ Complete
 
 ## 1. Scenario Definition
 
@@ -223,6 +228,10 @@ A Computing student at UCU preparing for final exams encounters quantum computin
 ## 9. Conclusion
 
 The Personalized Educational Recommender addresses a critical gap in educational technology for Ugandan students. By combining cognitive computing principles with local context awareness, this system can significantly enhance learning experiences and support students in connecting theoretical knowledge to practical, locally relevant applications. The project demonstrates the practical value of cognitive systems in addressing real-world educational challenges in developing country contexts.
+
+
+
+
 
 
 

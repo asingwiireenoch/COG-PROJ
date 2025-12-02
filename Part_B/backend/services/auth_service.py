@@ -97,8 +97,12 @@ def verify_user(username: str, password: str) -> dict | None:
 
 
 def generate_token(user: dict) -> str:
+    username = user.get('username')
+    if not username:
+        raise ValueError('User must have a username')
+    
     payload = {
-        'sub': user.get('username'),
+        'sub': username,
         'iat': datetime.utcnow(),
         'exp': datetime.utcnow() + timedelta(seconds=JWT_EXP_SECONDS)
     }
@@ -107,8 +111,12 @@ def generate_token(user: dict) -> str:
 
 
 def generate_refresh_token(user: dict) -> str:
+    username = user.get('username')
+    if not username:
+        raise ValueError('User must have a username')
+    
     payload = {
-        'sub': user.get('username'),
+        'sub': username,
         'iat': datetime.utcnow(),
         'exp': datetime.utcnow() + timedelta(seconds=JWT_REFRESH_EXP_SECONDS),
         'type': 'refresh'
@@ -116,26 +124,34 @@ def generate_refresh_token(user: dict) -> str:
     token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
     # store refresh token (allow multiple tokens per user)
-    users = _load_users()
-    u = users.get(user.get('username'))
-    if u is not None:
-        u.setdefault('refresh_tokens', []).append({'token': token, 'created_at': datetime.utcnow().isoformat()})
-        _save_users(users)
+    try:
+        users = _load_users()
+        u = users.get(username)
+        if u is not None:
+            u.setdefault('refresh_tokens', []).append({'token': token, 'created_at': datetime.utcnow().isoformat()})
+            _save_users(users)
+    except Exception as e:
+        # Log error but don't fail token generation
+        print(f"Warning: Could not save refresh token to users.json: {e}")
     return token
 
 
 def revoke_refresh_token(token: str) -> bool:
-    users = _load_users()
-    changed = False
-    for uname, u in users.items():
-        tokens = u.get('refresh_tokens', [])
-        newt = [t for t in tokens if t.get('token') != token]
-        if len(newt) != len(tokens):
-            u['refresh_tokens'] = newt
-            changed = True
-    if changed:
-        _save_users(users)
-    return changed
+    try:
+        users = _load_users()
+        changed = False
+        for uname, u in users.items():
+            tokens = u.get('refresh_tokens', [])
+            newt = [t for t in tokens if t.get('token') != token]
+            if len(newt) != len(tokens):
+                u['refresh_tokens'] = newt
+                changed = True
+        if changed:
+            _save_users(users)
+        return changed
+    except Exception as e:
+        print(f"Warning: Could not revoke refresh token: {e}")
+        return False
 
 
 def verify_refresh_token(token: str) -> dict | None:
