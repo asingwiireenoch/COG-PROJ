@@ -295,7 +295,7 @@ All requirements met, all components functional, all documentation complete.
 
 ---
 
-**Author**: [Your Name]  
+**Author**: Enoch Asingwiire  
 **Institution**: Uganda Christian University  
-**Course**: DSC3112 - Cognitive Computing  
-**Date**: December 2025
+**Course**:Bachelors Of Science in Data Science And Analytics - Cognitive Computing  
+**Date**: 07 December 2025
