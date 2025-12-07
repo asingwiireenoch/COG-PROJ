@@ -76,9 +76,6 @@ function App() {
   const [adminError, setAdminError] = useState(null);
   const [understanding, setUnderstanding] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
-  const [learningPath, setLearningPath] = useState(null);
-  const [feedbackSubmitted, setFeedbackSubmitted] = useState({});
-  const [learningInsights, setLearningInsights] = useState(null);
   const [directAnswers, setDirectAnswers] = useState(null);
   // Quiz runner state
   const [quizOpen, setQuizOpen] = useState(false);
@@ -418,7 +415,6 @@ function App() {
     localStorage.removeItem('elimu_user');
   };
 
-  const openProfile = async () => {
     try {
       setProfileOpen(true);
       const res = await axios.get(`${API_BASE_URL}/api/me`);
