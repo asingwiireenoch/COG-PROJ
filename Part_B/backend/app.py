@@ -12,6 +12,8 @@ import pickle
 import joblib
 from typing import Dict, List, Any
 import sys
+import time
+import traceback
 from datetime import datetime
 
 # Add parent directory to path for imports
@@ -21,45 +23,12 @@ from services.understanding_engine import IntentClassifier, EntityExtractor
 from services.reasoning_engine import ReasoningEngine
 from services.knowledge_graph import KnowledgeGraph
 from services.learning_service import LearningService
+from services.evaluation_service import EvaluationService
 from services.auth_service import (
-    register_user,
-    verify_user,
-    generate_token,
-    decode_token,
-    verify_token,
-    generate_refresh_token,
-    revoke_refresh_token,
-    verify_refresh_token,
-    validate_username,
-    validate_password
+    register_user, verify_user, generate_token, 
+    generate_refresh_token, verify_refresh_token, 
+    revoke_refresh_token, decode_token
 )
-from services.auth_service import JWT_REFRESH_EXP_SECONDS
-from functools import wraps
-
-
-def require_auth(f):
-    """Decorator to require valid authentication token"""
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        token = None
-        auth_header = request.headers.get('Authorization')
-        if auth_header:
-            try:
-                token = auth_header.split(' ')[1]  # Bearer <token>
-            except IndexError:
-                return jsonify({'error': 'Invalid authorization header'}), 401
-        
-        if not token:
-            return jsonify({'error': 'Authentication required'}), 401
-        
-        user = verify_token(token)
-        if not user:
-            return jsonify({'error': 'Invalid or expired token'}), 401
-        
-        # Add user to request context
-        request.current_user = user
-        return f(*args, **kwargs)
-    return decorated_function
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)  # Enable CORS for React frontend and cookies
@@ -117,6 +86,9 @@ reasoning_engine = ReasoningEngine(
 # Initialize learning service
 learning_service = LearningService()
 
+# Initialize evaluation service for performance monitoring
+evaluation_service = EvaluationService()
+
 print("Cognitive components initialized!")
 
 
@@ -134,6 +106,7 @@ def process_query():
     """
     Process user query through understanding pipeline
     """
+    start_time = time.time()
     try:
         data = request.get_json()
         query = data.get('query', '')
@@ -273,20 +246,6 @@ def submit_feedback():
     Submit user feedback for learning module (LEARN pillar)
     """
     try:
-        # Require authenticated user
-        auth_header = request.headers.get('Authorization', '')
-        token = None
-        if auth_header.startswith('Bearer '):
-            token = auth_header.split(' ', 1)[1]
-        if not token:
-            return jsonify({'error': 'Authorization token required'}), 401
-
-        try:
-            user_payload = decode_token(token)
-            username = user_payload.get('sub')
-        except Exception as e:
-            return jsonify({'error': 'Invalid or expired token'}), 401
-
         data = request.get_json()
         recommendation_id = data.get('recommendation_id')
         rating = data.get('rating', 0)
@@ -296,7 +255,7 @@ def submit_feedback():
         intent = data.get('intent', '')
         learning_level = data.get('learning_level', 'intermediate')
         
-        # Record feedback using learning service
+        # Record feedback using learning service (no auth required)
         feedback_data = {
             "recommendation_id": recommendation_id,
             "rating": rating,
@@ -304,10 +263,11 @@ def submit_feedback():
             "feedback": feedback_text,
             "concepts": concepts,
             "intent": intent,
-            "learning_level": learning_level
+            "learning_level": learning_level,
+            "username": "anonymous"  # Use anonymous for open system
         }
         
-        feedback_record = learning_service.record_feedback({**feedback_data, 'username': username})
+        feedback_record = learning_service.record_feedback(feedback_data)
         
         return jsonify({
             "status": "success",
@@ -322,34 +282,54 @@ def submit_feedback():
 
 @app.route('/api/auth/register', methods=['POST'])
 def auth_register():
+    """Register a new user"""
     try:
-        data = request.get_json() or {}
-        username = data.get('username', '').strip() if data.get('username') else ''
+        data = request.get_json()
+        username = data.get('username', '').strip()
         password = data.get('password', '')
 
-        # Validate inputs
-        username_valid, username_error = validate_username(username)
-        if not username_valid:
-            return jsonify({'error': username_error}), 400
+        if not username or not password:
+            return jsonify({'error': 'Username and password are required'}), 400
 
-        password_valid, password_error = validate_password(password)
-        if not password_valid:
-            return jsonify({'error': password_error}), 400
+        if len(username) < 3:
+            return jsonify({'error': 'Username must be at least 3 characters'}), 400
 
-        try:
-            user = register_user(username, password)
-            return jsonify({'status': 'success', 'username': user.get('username')}), 201
-        except ValueError as ve:
-            return jsonify({'error': str(ve)}), 400
+        if len(password) < 6:
+            return jsonify({'error': 'Password must be at least 6 characters'}), 400
+
+        user = register_user(username, password)
+        access_token = generate_token(user)
+        refresh_token = generate_refresh_token(user)
+
+        response = jsonify({
+            'status': 'success',
+            'message': 'User registered successfully',
+            'access_token': access_token,
+            'username': username
+        })
+        response.set_cookie(
+            'refresh_token',
+            refresh_token,
+            httponly=True,
+            secure=False,  # Set to True in production with HTTPS
+            samesite='Lax',
+            max_age=60*60*24*7  # 7 days
+        )
+        return response, 201
+
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
-        return jsonify({'error': 'Registration failed. Please try again.'}), 500
+        print(f"Registration error: {e}")
+        return jsonify({'error': 'Registration failed'}), 500
 
 
 @app.route('/api/auth/login', methods=['POST'])
 def auth_login():
+    """Login user and return access token"""
     try:
-        data = request.get_json() or {}
-        username = data.get('username', '').strip() if data.get('username') else ''
+        data = request.get_json()
+        username = data.get('username', '').strip()
         password = data.get('password', '')
 
         if not username or not password:
@@ -359,110 +339,68 @@ def auth_login():
         if not user:
             return jsonify({'error': 'Invalid username or password'}), 401
 
-        # Ensure user has username
-        if not user.get('username'):
-            import traceback
-            print(f"Error: User object missing username: {user}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Invalid user data'}), 500
+        access_token = generate_token(user)
+        refresh_token = generate_refresh_token(user)
 
-        try:
-            token = generate_token(user)
-        except Exception as e:
-            import traceback
-            print(f"Error generating token: {e}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Failed to generate access token'}), 500
+        response = jsonify({
+            'status': 'success',
+            'message': 'Login successful',
+            'access_token': access_token,
+            'username': username
+        })
+        response.set_cookie(
+            'refresh_token',
+            refresh_token,
+            httponly=True,
+            secure=False,  # Set to True in production with HTTPS
+            samesite='Lax',
+            max_age=60*60*24*7  # 7 days
+        )
+        return response, 200
 
-        try:
-            refresh = generate_refresh_token(user)
-        except Exception as e:
-            import traceback
-            print(f"Error generating refresh token: {e}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Failed to generate refresh token'}), 500
-
-        # set refresh token as HttpOnly cookie (secure=False for localhost/dev)
-        resp = jsonify({'status': 'success', 'token': token, 'username': user.get('username')})
-        resp.set_cookie('refresh_token', refresh, httponly=True, samesite='Lax', secure=False, max_age=JWT_REFRESH_EXP_SECONDS)
-        return resp, 200
     except Exception as e:
-        import traceback
-        print(f"Error in auth_login: {e}")
-        print(traceback.format_exc())
-        return jsonify({'error': 'Login failed. Please try again.'}), 500
-
+        print(f"Login error: {e}")
+        return jsonify({'error': 'Login failed'}), 500
 
 
 @app.route('/api/auth/refresh', methods=['POST'])
 def auth_refresh():
+    """Refresh access token using refresh token"""
     try:
-        # If client didn't send refresh token in JSON, check cookie
-        data = request.get_json() or {}
-        refresh_token = data.get('refresh_token') or request.cookies.get('refresh_token')
+        refresh_token = request.cookies.get('refresh_token')
         if not refresh_token:
-            return jsonify({'error': 'refresh_token required'}), 400
+            return jsonify({'error': 'Refresh token not found'}), 401
 
-        valid_user = verify_refresh_token(refresh_token)
-        if not valid_user:
-            return jsonify({'error': 'invalid refresh token'}), 401
+        user = verify_refresh_token(refresh_token)
+        if not user:
+            return jsonify({'error': 'Invalid refresh token'}), 401
 
-        # Ensure user has username
-        if not valid_user.get('username'):
-            import traceback
-            print(f"Error: User object missing username in refresh: {valid_user}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Invalid user data'}), 500
+        access_token = generate_token(user)
+        return jsonify({
+            'status': 'success',
+            'access_token': access_token
+        }), 200
 
-        # rotate refresh token: revoke old and issue new
-        try:
-            revoke_refresh_token(refresh_token)
-        except Exception as e:
-            print(f"Warning: Could not revoke old refresh token: {e}")
-        
-        try:
-            new_refresh = generate_refresh_token(valid_user)
-        except Exception as e:
-            import traceback
-            print(f"Error generating refresh token: {e}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Failed to generate refresh token'}), 500
-
-        # issue a fresh access token
-        try:
-            new_token = generate_token(valid_user)
-        except Exception as e:
-            import traceback
-            print(f"Error generating access token: {e}")
-            print(traceback.format_exc())
-            return jsonify({'error': 'Failed to generate access token'}), 500
-        
-        resp = jsonify({'status': 'success', 'token': new_token})
-        resp.set_cookie('refresh_token', new_refresh, httponly=True, samesite='Lax', secure=False, max_age=JWT_REFRESH_EXP_SECONDS)
-        return resp, 200
     except Exception as e:
-        import traceback
-        print(f"Error in auth_refresh: {e}")
-        print(traceback.format_exc())
-        return jsonify({'error': 'Internal server error during token refresh'}), 500
+        print(f"Refresh error: {e}")
+        return jsonify({'error': 'Token refresh failed'}), 500
 
 
 @app.route('/api/auth/logout', methods=['POST'])
 def auth_logout():
+    """Logout user and revoke refresh token"""
     try:
-        # accept token from JSON or cookie
-        data = request.get_json() or {}
-        refresh_token = data.get('refresh_token') or request.cookies.get('refresh_token')
-        if not refresh_token:
-            return jsonify({'error': 'refresh_token required'}), 400
+        refresh_token = request.cookies.get('refresh_token')
+        if refresh_token:
+            revoke_refresh_token(refresh_token)
 
-        revoke_refresh_token(refresh_token)
-        resp = jsonify({'status': 'success'})
-        # unset cookie
-        resp.set_cookie('refresh_token', '', expires=0)
-        return resp, 200
+        response = jsonify({'status': 'success', 'message': 'Logged out successfully'})
+        response.set_cookie('refresh_token', '', expires=0)
+        return response, 200
+
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        print(f"Logout error: {e}")
+        return jsonify({'error': 'Logout failed'}), 500
 
 
 @app.route('/api/quizzes/<quiz_id>', methods=['GET'])
@@ -530,18 +468,7 @@ def list_quizzes():
 
 @app.route('/api/quizzes', methods=['POST'])
 def create_quiz():
-    # require auth
-    auth_header = request.headers.get('Authorization', '')
-    token = None
-    if auth_header.startswith('Bearer '):
-        token = auth_header.split(' ', 1)[1]
-    if not token:
-        return jsonify({'error': 'Authorization token required'}), 401
-    try:
-        user_payload = decode_token(token)
-    except Exception:
-        return jsonify({'error': 'Invalid token'}), 401
-
+    # Open system - no auth required
     try:
         data = request.get_json() or {}
         qid = data.get('id')
@@ -568,18 +495,7 @@ def create_quiz():
 
 @app.route('/api/quizzes/<quiz_id>', methods=['PUT'])
 def update_quiz(quiz_id):
-    # require auth
-    auth_header = request.headers.get('Authorization', '')
-    token = None
-    if auth_header.startswith('Bearer '):
-        token = auth_header.split(' ', 1)[1]
-    if not token:
-        return jsonify({'error': 'Authorization token required'}), 401
-    try:
-        user_payload = decode_token(token)
-    except Exception:
-        return jsonify({'error': 'Invalid token'}), 401
-
+    # Open system - no auth required
     try:
         data = request.get_json() or {}
         quizzes_file = Path(__file__).parent.parent.parent / 'data' / 'quizzes.json'
@@ -608,18 +524,7 @@ def update_quiz(quiz_id):
 
 @app.route('/api/quizzes/<quiz_id>', methods=['DELETE'])
 def delete_quiz(quiz_id):
-    # require auth
-    auth_header = request.headers.get('Authorization', '')
-    token = None
-    if auth_header.startswith('Bearer '):
-        token = auth_header.split(' ', 1)[1]
-    if not token:
-        return jsonify({'error': 'Authorization token required'}), 401
-    try:
-        user_payload = decode_token(token)
-    except Exception:
-        return jsonify({'error': 'Invalid token'}), 401
-
+    # Open system - no auth required
     try:
         quizzes_file = Path(__file__).parent.parent.parent / 'data' / 'quizzes.json'
         if not quizzes_file.exists():
@@ -640,20 +545,140 @@ def delete_quiz(quiz_id):
         return jsonify({'error': str(e)}), 500
 
 
-@app.route('/api/me', methods=['GET'])
-@require_auth
-def get_profile():
-    """Get current user profile - requires authentication"""
-    user = getattr(request, 'current_user', None)
-    if not user:
-        return jsonify({'error': 'User not found'}), 404
+@app.route('/api/quizzes/<quiz_id>/submit', methods=['POST'])
+def submit_quiz(quiz_id):
+    """
+    Submit quiz answers and calculate detailed personal scores
+    """
+    try:
+        data = request.get_json() or {}
+        user_answers = data.get('answers', {})
+        
+        # Load quiz
+        quizzes_file = Path(__file__).parent.parent.parent / 'data' / 'quizzes.json'
+        quiz = None
+        
+        if quizzes_file.exists():
+            try:
+                with open(quizzes_file, 'r', encoding='utf-8') as f:
+                    quizzes = json.load(f)
+                for q in quizzes:
+                    if str(q.get('id')) == str(quiz_id):
+                        quiz = q
+                        break
+            except Exception as e:
+                print(f"Error loading quiz: {e}")
+                return jsonify({'error': 'Failed to load quiz'}), 500
+        
+        if not quiz:
+            return jsonify({'error': 'Quiz not found'}), 404
+        
+        # Calculate scores
+        total_questions = len(quiz.get('questions', []))
+        correct_answers = 0
+        incorrect_answers = 0
+        unanswered = 0
+        question_results = []
+        
+        for question in quiz.get('questions', []):
+            q_id = question.get('id')
+            correct_answer_index = question.get('answer_index')
+            correct_answer_text = question.get('answer', '')
+            user_answer_index = user_answers.get(str(q_id)) or user_answers.get(q_id)
+            
+            # Handle both index and text answers
+            is_correct = False
+            user_answer_text = ''
+            
+            if user_answer_index is not None:
+                options = question.get('options', []) or question.get('choices', [])
+                if isinstance(user_answer_index, int) and 0 <= user_answer_index < len(options):
+                    user_answer_text = options[user_answer_index]
+                    is_correct = (user_answer_index == correct_answer_index)
+                elif isinstance(user_answer_index, str):
+                    # Try to match by text
+                    user_answer_text = user_answer_index
+                    is_correct = (user_answer_text.lower().strip() == correct_answer_text.lower().strip())
+            
+            if user_answer_index is None:
+                unanswered += 1
+                status = 'unanswered'
+            elif is_correct:
+                correct_answers += 1
+                status = 'correct'
+            else:
+                incorrect_answers += 1
+                status = 'incorrect'
+            
+            question_results.append({
+                'question_id': q_id,
+                'question': question.get('question', ''),
+                'user_answer': user_answer_text or 'Not answered',
+                'correct_answer': correct_answer_text,
+                'correct_answer_index': correct_answer_index,
+                'is_correct': is_correct,
+                'status': status,
+                'explanation': question.get('explanation', '')
+            })
+        
+        # Calculate percentage
+        percentage = (correct_answers / total_questions * 100) if total_questions > 0 else 0
+        
+        # Determine grade/performance level
+        if percentage >= 90:
+            grade = 'A (Excellent)'
+            performance = 'excellent'
+        elif percentage >= 80:
+            grade = 'B (Very Good)'
+            performance = 'very_good'
+        elif percentage >= 70:
+            grade = 'C (Good)'
+            performance = 'good'
+        elif percentage >= 60:
+            grade = 'D (Satisfactory)'
+            performance = 'satisfactory'
+        else:
+            grade = 'F (Needs Improvement)'
+            performance = 'needs_improvement'
+        
+        # Detailed score breakdown
+        score_result = {
+            'quiz_id': quiz_id,
+            'quiz_title': quiz.get('title', 'Quiz'),
+            'total_questions': total_questions,
+            'correct_answers': correct_answers,
+            'incorrect_answers': incorrect_answers,
+            'unanswered': unanswered,
+            'score': correct_answers,
+            'total': total_questions,
+            'percentage': round(percentage, 1),
+            'grade': grade,
+            'performance': performance,
+            'question_results': question_results,
+            'summary': {
+                'correct': correct_answers,
+                'incorrect': incorrect_answers,
+                'unanswered': unanswered,
+                'total': total_questions
+            }
+        }
+        
+        return jsonify(score_result)
     
-    username = user.get('username')
+    except Exception as e:
+        print(f"Error in submit_quiz: {e}")
+        print(traceback.format_exc())
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/me', methods=['GET'])
+def get_profile():
+    """Get current user profile (open system - returns anonymous)"""
     return jsonify({
-        'username': username,
+        'username': 'anonymous',
         'profile': {
-            'username': username,
-            'created_at': user.get('created_at')
+            'username': 'anonymous',
+            'created_at': None
         }
     }), 200
 
@@ -795,19 +820,7 @@ def enrich_data():
     try:
         from services.data_enrichment import DataEnrichmentService
         
-        # Require authenticated user to enrich dataset
-        auth_header = request.headers.get('Authorization', '')
-        token = None
-        if auth_header.startswith('Bearer '):
-            token = auth_header.split(' ', 1)[1]
-        if not token:
-            return jsonify({'error': 'Authorization token required'}), 401
-        try:
-            user_payload = decode_token(token)
-            username = user_payload.get('sub')
-        except Exception:
-            return jsonify({'error': 'Invalid or expired token'}), 401
-
+        # Open system - no auth required
         data = request.get_json() or {}
         topics = data.get('topics', [])
         

@@ -1,15 +1,25 @@
 """
 Data Enrichment Service
 Fetches educational content from open sources to enrich the knowledge base
+Includes web scraping to extract links, references, and actual content
 """
 
 import requests
 import json
 import time
+import re
 from typing import List, Dict, Any, Optional
 from pathlib import Path
 import warnings
 warnings.filterwarnings('ignore')
+
+# Try to import web scraping libraries
+try:
+    from bs4 import BeautifulSoup
+    HAS_BEAUTIFULSOUP = True
+except ImportError:
+    HAS_BEAUTIFULSOUP = False
+    print("Warning: beautifulsoup4 not installed. Install with: pip install beautifulsoup4")
 
 # Try to import wikipedia library, fallback if not available
 try:
@@ -26,6 +36,9 @@ class DataEnrichmentService:
     def __init__(self):
         self.wikipedia_cache = {}
         self.request_delay = 1  # Delay between requests to be respectful
+        self.headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
         
     def fetch_wikipedia_content(self, topic: str, max_results: int = 3) -> List[Dict[str, Any]]:
         """
@@ -84,7 +97,7 @@ class DataEnrichmentService:
             return []
     
     def _fetch_with_wikipedia_api(self, topic: str, max_results: int) -> List[Dict[str, Any]]:
-        """Fetch using Wikipedia API directly"""
+        """Fetch using Wikipedia API directly with web scraping for links and references"""
         try:
             # Search Wikipedia
             search_url = "https://en.wikipedia.org/api/rest_v1/page/summary/"
@@ -99,7 +112,7 @@ class DataEnrichmentService:
                 'srlimit': max_results
             }
             
-            response = requests.get(search_api, params=params, timeout=10)
+            response = requests.get(search_api, params=params, timeout=10, headers=self.headers)
             response.raise_for_status()
             data = response.json()
             
@@ -111,10 +124,14 @@ class DataEnrichmentService:
                     title = result['title']
                     # Get page summary
                     page_url = f"{search_url}{title.replace(' ', '_')}"
-                    page_response = requests.get(page_url, timeout=10)
+                    page_response = requests.get(page_url, timeout=10, headers=self.headers)
                     
                     if page_response.status_code == 200:
                         page_data = page_response.json()
+                        full_page_url = page_data.get('content_urls', {}).get('desktop', {}).get('page', f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}")
+                        
+                        # Scrape the full page for links and references
+                        links, references = self._scrape_wikipedia_page(full_page_url)
                         
                         content_item = {
                             "id": f"wiki_{title.lower().replace(' ', '_').replace('/', '_')}",
@@ -122,13 +139,15 @@ class DataEnrichmentService:
                             "type": "article",
                             "topic": topic.lower(),
                             "difficulty": self._infer_difficulty(page_data.get('extract', '')),
-                            "url": page_data.get('content_urls', {}).get('desktop', {}).get('page', f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"),
+                            "url": full_page_url,
                             "description": page_data.get('extract', '')[:300] + "..." if len(page_data.get('extract', '')) > 300 else page_data.get('extract', ''),
                             "concepts": self._extract_concepts(page_data.get('extract', ''), topic),
                             "prerequisites": [],
                             "local_relevance": self._generate_local_relevance(topic, page_data.get('extract', '')),
                             "source": "Wikipedia",
-                            "content_length": len(page_data.get('extract', ''))
+                            "content_length": len(page_data.get('extract', '')),
+                            "links": links[:20],  # Limit to top 20 links
+                            "references": references[:15]  # Limit to top 15 references
                         }
                         
                         content_items.append(content_item)
@@ -143,6 +162,56 @@ class DataEnrichmentService:
         except Exception as e:
             print(f"Error searching Wikipedia API for {topic}: {e}")
             return []
+    
+    def _scrape_wikipedia_page(self, url: str) -> tuple[List[str], List[str]]:
+        """
+        Scrape Wikipedia page to extract links and references
+        
+        Returns:
+            Tuple of (links, references)
+        """
+        links = []
+        references = []
+        
+        if not HAS_BEAUTIFULSOUP:
+            return links, references
+        
+        try:
+            response = requests.get(url, timeout=10, headers=self.headers)
+            response.raise_for_status()
+            
+            soup = BeautifulSoup(response.content, 'html.parser')
+            
+            # Extract internal Wikipedia links (educational content)
+            main_content = soup.find('div', {'id': 'mw-content-text'})
+            if main_content:
+                # Get all links
+                for link in main_content.find_all('a', href=True):
+                    href = link.get('href', '')
+                    text = link.get_text(strip=True)
+                    
+                    # Filter for Wikipedia internal links (educational)
+                    if href.startswith('/wiki/') and not href.startswith('/wiki/File:') and not href.startswith('/wiki/Category:'):
+                        full_link = f"https://en.wikipedia.org{href}"
+                        if full_link not in links and text:
+                            links.append(full_link)
+                
+                # Extract references
+                references_section = soup.find('div', {'class': 'reflist'}) or soup.find('ol', {'class': 'references'})
+                if references_section:
+                    for ref in references_section.find_all('li', {'class': 'reference'}):
+                        ref_text = ref.get_text(strip=True)
+                        # Extract citation links
+                        ref_link = ref.find('a', {'class': 'external'})
+                        if ref_link and ref_link.get('href'):
+                            references.append(ref_link.get('href'))
+                        elif ref_text:
+                            references.append(ref_text[:200])  # Truncate long references
+            
+        except Exception as e:
+            print(f"Error scraping Wikipedia page {url}: {e}")
+        
+        return links, references
     
     def fetch_educational_topics(self, topics: List[str]) -> List[Dict[str, Any]]:
         """
@@ -226,13 +295,30 @@ class DataEnrichmentService:
     
     def fetch_khan_academy_resources(self, topic: str) -> List[Dict[str, Any]]:
         """
-        Fetch educational content from Khan Academy (via search)
-        Note: Khan Academy doesn't have a public API, so we use web search
+        Fetch educational content from Khan Academy (via web scraping)
+        Note: Khan Academy doesn't have a public API, so we scrape search results
         """
         content_items = []
         try:
             # Khan Academy search URL
             search_url = f"https://www.khanacademy.org/search?page_search_query={topic.replace(' ', '+')}"
+            
+            # Try to scrape actual content
+            links = []
+            if HAS_BEAUTIFULSOUP:
+                try:
+                    response = requests.get(search_url, timeout=10, headers=self.headers)
+                    if response.status_code == 200:
+                        soup = BeautifulSoup(response.content, 'html.parser')
+                        # Extract course links
+                        for link in soup.find_all('a', href=True):
+                            href = link.get('href', '')
+                            if '/computing/' in href or '/science/' in href or '/math/' in href:
+                                full_link = f"https://www.khanacademy.org{href}" if href.startswith('/') else href
+                                if full_link not in links:
+                                    links.append(full_link)
+                except Exception as e:
+                    print(f"Error scraping Khan Academy: {e}")
             
             content_item = {
                 "id": f"khan_{topic.lower().replace(' ', '_')}",
@@ -246,7 +332,9 @@ class DataEnrichmentService:
                 "prerequisites": [],
                 "local_relevance": f"Khan Academy provides free, accessible learning resources on {topic} that can benefit students in Uganda",
                 "source": "Khan Academy",
-                "content_length": 0
+                "content_length": 0,
+                "links": links[:10] if links else [],
+                "references": []
             }
             content_items.append(content_item)
         except Exception as e:
@@ -483,6 +571,82 @@ class DataEnrichmentService:
         
         print(f"Fetched {len(enriched_content)} educational resources from open sources")
         return enriched_content
+    
+    def scrape_educational_links(self, url: str, max_links: int = 20) -> List[str]:
+        """
+        Scrape educational links from a webpage
+        
+        Args:
+            url: URL to scrape
+            max_links: Maximum number of links to extract
+            
+        Returns:
+            List of educational links
+        """
+        links = []
+        
+        if not HAS_BEAUTIFULSOUP:
+            return links
+        
+        try:
+            response = requests.get(url, timeout=10, headers=self.headers)
+            response.raise_for_status()
+            
+            soup = BeautifulSoup(response.content, 'html.parser')
+            
+            # Extract all links
+            for link in soup.find_all('a', href=True):
+                href = link.get('href', '')
+                text = link.get_text(strip=True)
+                
+                # Filter for educational domains
+                educational_domains = [
+                    'wikipedia.org', 'khanacademy.org', 'coursera.org', 'edx.org',
+                    'mit.edu', 'stanford.edu', 'youtube.com', 'openstax.org',
+                    'arxiv.org', 'ieee.org', 'acm.org', 'github.com'
+                ]
+                
+                # Convert relative to absolute URLs
+                if href.startswith('/'):
+                    # Try to construct absolute URL
+                    from urllib.parse import urljoin
+                    href = urljoin(url, href)
+                
+                if any(domain in href.lower() for domain in educational_domains):
+                    if href not in links and text:
+                        links.append(href)
+                        if len(links) >= max_links:
+                            break
+                            
+        except Exception as e:
+            print(f"Error scraping links from {url}: {e}")
+        
+        return links
+    
+    def extract_references_from_text(self, text: str) -> List[str]:
+        """
+        Extract reference URLs and citations from text
+        
+        Args:
+            text: Text content to extract references from
+            
+        Returns:
+            List of reference URLs
+        """
+        references = []
+        
+        # Pattern for URLs
+        url_pattern = r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+'
+        urls = re.findall(url_pattern, text)
+        references.extend(urls)
+        
+        # Pattern for citations (e.g., [1], [2], etc.)
+        citation_pattern = r'\[(\d+)\]'
+        citations = re.findall(citation_pattern, text)
+        if citations:
+            references.extend([f"Citation [{c}]" for c in citations[:10]])
+        
+        return list(set(references))[:20]  # Remove duplicates and limit
     
     def merge_with_existing_content(self, existing_content: List[Dict[str, Any]], 
                                    new_content: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

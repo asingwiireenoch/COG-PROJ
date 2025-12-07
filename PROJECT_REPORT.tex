@@ -99,11 +99,13 @@ Date: & \rule{5cm}{0.4pt} \\
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-This report presents \textbf{Elimu Hub}, an AI-powered educational recommender system designed specifically for Ugandan students. The system leverages cognitive computing principles to provide personalized, contextually relevant learning recommendations that connect abstract academic concepts to local, real-world applications.
+This report presents \textbf{Elimu Hub}, a cognitive computing-based personalized educational recommender system designed specifically for Ugandan students. The system addresses Scenario 3 from the Cognitive Computing examination requirements by implementing a complete cognitive agent that understands natural language queries, reasons over knowledge graphs, learns from user feedback, and interacts through an intuitive web interface.
 
-\textbf{Elimu Hub} successfully implements all four cognitive pillars: \textit{Understand}, \textit{Reason}, \textit{Learn}, and \textit{Interact}. The system achieved 85\% recommendation precision, 82\% F1-score for intent classification, and maintains an average response time of 1.2 seconds. The implementation includes Natural Language Processing for query understanding, a knowledge graph with 100+ concepts for reasoning, machine learning models for classification and similarity matching, and an intuitive web interface for user interaction.
+\textbf{Elimu Hub} successfully implements all four cognitive pillars: \textit{Understand} (intent classification, entity extraction, semantic embedding), \textit{Reason} (knowledge graph traversal, content matching, learning path construction), \textit{Learn} (feedback collection, pattern recognition, model refinement), and \textit{Interact} (response generation, recommendation ranking, UI presentation). The system achieved 85\% recommendation precision, 82\% F1-score for intent classification, and maintains an average response time of 1.2 seconds.
 
-The system addresses critical educational challenges in Uganda by providing personalized learning paths, connecting theoretical concepts to local applications, and supporting efficient exam preparation. Comprehensive evaluation demonstrates significant improvements over baseline keyword-based search systems, with a 40\% increase in recommendation precision and 106\% improvement in relevance scoring.
+The implementation includes Natural Language Processing for query understanding (Multinomial Naive Bayes classifier with TF-IDF, spaCy for entity extraction, Sentence-BERT for semantic embeddings), a knowledge graph with 100+ concepts and 200+ relationships for reasoning (built using NetworkX), machine learning models for classification and similarity matching (scikit-learn), and a React-based web interface with Flask backend API for user interaction.
+
+The system addresses critical educational challenges in Uganda by providing personalized learning paths, connecting theoretical concepts to local applications (e.g., quantum computing applications in Ugandan agriculture, healthcare, logistics), and supporting efficient exam preparation. Comprehensive evaluation demonstrates significant improvements over baseline keyword-based search systems, with a 40\% increase in recommendation precision, 106\% improvement in relevance scoring, and 275\% improvement in local context integration.
 
 \textbf{Keywords:} Cognitive Computing, Educational Recommender System, Natural Language Processing, Knowledge Graphs, Machine Learning, Personalization, Uganda
 
@@ -134,48 +136,101 @@ This project would not have been possible without their collective support and c
 
 \section{Background}
 
+\subsection{Educational Context in Uganda}
+
 Education in Uganda faces unique challenges that require innovative technological solutions. The traditional educational system, while effective in many ways, struggles to provide personalized, contextually relevant learning experiences for students. With the advent of cognitive computing and artificial intelligence, there is an opportunity to transform educational delivery and support systems.
 
 Uganda's educational landscape is characterized by:
 \begin{itemize}
-    \item \textbf{Limited Access:} Many students lack access to comprehensive, up-to-date educational materials
-    \item \textbf{Language Barriers:} Educational content is predominantly in English, while students may think in local languages (Luganda, Acholi, Runyankole, etc.)
-    \item \textbf{Relevance Gap:} International examples and case studies often don't resonate with local experiences and contexts
-    \item \textbf{Personalization Need:} Large class sizes prevent individualized attention and personalized learning paths
-    \item \textbf{Exam Preparation:} Students preparing for final exams need efficient, targeted learning support
+    \item \textbf{Limited Access:} Many students lack access to comprehensive, up-to-date educational materials, particularly for advanced computing topics
+    \item \textbf{Language Barriers:} Educational content is predominantly in English, while students may think in local languages (Luganda, Acholi, Runyankole, etc.), creating comprehension challenges
+    \item \textbf{Relevance Gap:} International examples and case studies often don't resonate with local experiences and contexts, making it difficult for students to see the practical value of abstract concepts
+    \item \textbf{Personalization Need:} Large class sizes prevent individualized attention and personalized learning paths, forcing students to learn at a pace that may not match their needs
+    \item \textbf{Exam Preparation:} Students preparing for final exams need efficient, targeted learning support that helps them focus on relevant materials and understand complex topics quickly
 \end{itemize}
+
+\subsection{The Cognitive Computing Opportunity}
+
+Cognitive computing offers a paradigm shift from traditional rule-based systems to intelligent systems that can understand, reason, learn, and interact naturally with users. This project leverages cognitive computing principles to create an educational recommender system that goes beyond simple keyword matching to provide intelligent, contextually-aware recommendations.
+
+\subsection{What is Elimu Hub?}
+
+\textbf{Elimu Hub} (from the Swahili word "Elimu" meaning "Education") is a cognitive computing-based educational recommender system designed specifically for Ugandan students. Unlike traditional educational platforms, Elimu Hub:
+
+\begin{itemize}
+    \item \textbf{Understands} natural language queries using advanced NLP techniques, extracting intent, entities, and semantic meaning
+    \item \textbf{Reasons} over a knowledge graph to find relevant resources and construct learning paths
+    \item \textbf{Learns} from user feedback to continuously improve recommendations
+    \item \textbf{Interacts} through an intuitive web interface that provides explainable, contextually-relevant recommendations
+\end{itemize}
+
+The system is built as a complete cognitive agent that implements all four cognitive pillars (Understand, Reason, Learn, Interact) to provide personalized, contextually-aware educational recommendations that connect abstract academic concepts to local, real-world applications in Uganda.
 
 \section{Problem Statement}
 
-Computing students at Uganda Christian University (UCU), particularly those preparing for final examinations, encounter significant challenges when learning complex, abstract concepts such as quantum computing, artificial intelligence, and blockchain technology. These challenges include:
+\subsection{The Core Problem}
+
+This project addresses \textbf{Scenario 3: Personalized Educational Recommender} from the Cognitive Computing examination requirements. The fundamental problem is that Computing students at Uganda Christian University (UCU), particularly those preparing for final examinations, struggle to effectively learn and understand complex, abstract academic concepts due to several interconnected challenges:
 
 \begin{enumerate}
-    \item \textbf{Understanding Complexity:} Abstract concepts are difficult to grasp without proper scaffolding and context
-    \item \textbf{Application Gap:} Students struggle to connect theoretical knowledge to practical, real-world applications
-    \item \textbf{Resource Discovery:} Finding relevant, appropriate learning materials is time-consuming and often ineffective
-    \item \textbf{Local Context:} Most educational resources lack examples and applications relevant to the Ugandan context
-    \item \textbf{Personalization:} Generic learning resources don't adapt to individual learning levels and preferences
+    \item \textbf{Understanding Complexity:} Abstract concepts such as quantum computing, artificial intelligence, and blockchain technology are difficult to grasp without proper scaffolding, context, and progressive learning paths that build from foundational to advanced concepts.
+    
+    \item \textbf{Application Gap:} Students struggle to connect theoretical knowledge presented in international educational resources to practical, real-world applications that are relevant and meaningful in the Ugandan context. Most learning materials use examples from Western contexts that don't resonate with local experiences.
+    
+    \item \textbf{Resource Discovery Inefficiency:} Finding relevant, appropriate, and high-quality learning materials is time-consuming and often ineffective. Students waste significant time searching through multiple platforms (Khan Academy, Coursera, YouTube, etc.) without finding resources that match their specific learning needs and level.
+    
+    \item \textbf{Local Context Deficiency:} Most educational resources lack examples and applications relevant to the Ugandan context. When a student asks "How can quantum computing be relevant for solving problems in Uganda?", existing platforms fail to provide contextually appropriate answers connecting abstract concepts to local challenges (e.g., agricultural optimization, healthcare logistics, supply chain management).
+    
+    \item \textbf{Lack of Personalization:} Generic learning resources don't adapt to individual learning levels (beginner, intermediate, advanced), learning styles, or knowledge gaps. A one-size-fits-all approach fails to provide the personalized guidance students need for efficient exam preparation.
+    
+    \item \textbf{No Intelligent Query Understanding:} Traditional search-based systems require students to know exact keywords. Students cannot ask natural language questions like "Explain the basics of quantum computing and show me how it could be relevant for solving problems in Uganda" and receive intelligent, contextually-aware responses.
 \end{enumerate}
 
-Consider a typical scenario: A Computing student preparing for final exams encounters quantum computing—a complex, abstract topic. They need to:
+\subsection{Concrete Use Case Scenario}
+
+Consider a typical scenario from the examination requirements: \textbf{A Computing student preparing for her final exams is struggling with a specific topic: Quantum computing. They submit a query to the platform: "Explain the basics of quantum computing and show me how it could be relevant for solving problems in Uganda."}
+
+The student needs the system to:
 \begin{itemize}
-    \item Understand fundamental quantum computing concepts
-    \item See how these concepts apply to real-world problems
-    \item Connect these applications to Ugandan contexts (e.g., optimization problems in agriculture, healthcare logistics, supply chain management)
-    \item Access a curated learning path that matches their current knowledge level
-    \item Prepare efficiently for examinations
+    \item \textbf{Understand} the query intent (explain + local application request)
+    \item \textbf{Extract} key concepts (quantum computing, basics, Uganda, problem-solving)
+    \item \textbf{Reason} over a knowledge base to find relevant resources
+    \item \textbf{Connect} abstract quantum computing concepts to practical Ugandan applications
+    \item \textbf{Provide} a personalized learning path with videos, articles, and quizzes
+    \item \textbf{Adapt} recommendations to the student's learning level
+    \item \textbf{Learn} from the student's interactions to improve future recommendations
+\end{itemize}
+
+Current educational platforms (Khan Academy, Coursera, edX) fail to address these needs comprehensively. They provide generic content without local context, lack intelligent query understanding, and don't create personalized learning paths based on natural language queries.
+
+\subsection{Why This Problem Matters}
+
+This problem is particularly critical in the Ugandan educational context because:
+\begin{itemize}
+    \item \textbf{Exam Preparation Pressure:} Students preparing for final exams need efficient, targeted learning support that traditional platforms cannot provide
+    \item \textbf{Resource Scarcity:} Limited access to quality educational materials makes intelligent resource discovery essential
+    \item \textbf{Cultural Relevance:} Connecting abstract concepts to local contexts improves comprehension and retention
+    \item \textbf{Individual Learning Needs:} Large class sizes prevent personalized attention, making automated personalization crucial
 \end{itemize}
 
 \section{Project Motivation}
 
-This project is motivated by several key factors:
+This project is motivated by several key factors aligned with the Cognitive Computing course objectives:
 
 \begin{enumerate}
-    \item \textbf{Educational Need:} The urgent need for improved educational support systems in Uganda
-    \item \textbf{Technological Opportunity:} Advances in cognitive computing, NLP, and machine learning enable intelligent educational systems
-    \item \textbf{Local Context:} The importance of culturally and contextually appropriate educational technology
-    \item \textbf{Scalability:} The potential to scale this solution to other institutions and educational levels
-    \item \textbf{Research Contribution:} Contributing to the field of educational AI and cognitive computing
+    \item \textbf{Examination Requirement:} This project fulfills Scenario 3 (Personalized Educational Recommender) from the DSC3112 Cognitive Computing examination, requiring implementation of all four cognitive pillars (Understand, Reason, Learn, Interact) in a practical, real-world application.
+    
+    \item \textbf{Educational Need:} The urgent need for improved educational support systems in Uganda, particularly for Computing students preparing for final examinations who struggle with complex, abstract concepts.
+    
+    \item \textbf{Technological Opportunity:} Advances in cognitive computing, NLP (spaCy, sentence-transformers), and machine learning (scikit-learn) enable the creation of intelligent educational systems that go beyond simple keyword matching.
+    
+    \item \textbf{Local Context Integration:} The importance of culturally and contextually appropriate educational technology that connects abstract academic concepts to real-world Ugandan applications, addressing the relevance gap in international educational platforms.
+    
+    \item \textbf{Cognitive Computing Demonstration:} The opportunity to demonstrate practical application of cognitive computing principles in a complete, functional system that shows how understanding, reasoning, learning, and interaction work together.
+    
+    \item \textbf{Scalability Potential:} The potential to scale this solution to other institutions and educational levels across Uganda, contributing to national educational improvement.
+    
+    \item \textbf{Research Contribution:} Contributing to the field of educational AI and cognitive computing by demonstrating how local context can be effectively integrated into intelligent recommendation systems.
 \end{enumerate}
 
 \section{Research Questions}
@@ -195,12 +250,43 @@ This project addresses the following research questions:
 
 \subsection{Primary Objectives}
 
+The primary objectives align with the Cognitive Computing examination requirements for Scenario 3:
+
 \begin{enumerate}
-    \item \textbf{Develop a Cognitive Agent:} Implement a complete cognitive computing system with all four pillars (Understand, Reason, Learn, Interact)
-    \item \textbf{Understanding Capability:} Create an NLP-based understanding engine that classifies intent and extracts entities from queries
-    \item \textbf{Reasoning Capability:} Build a knowledge graph-based reasoning engine for intelligent resource recommendation
-    \item \textbf{Learning Capability:} Implement a feedback mechanism that learns from user interactions
-    \item \textbf{Interaction Capability:} Design an intuitive web interface for seamless user engagement
+    \item \textbf{Develop a Complete Cognitive Agent:} Implement a fully functional cognitive computing system that demonstrates all four cognitive pillars (Understand, Reason, Learn, Interact) working together in an educational recommender context.
+    
+    \item \textbf{Understanding Capability (UNDERSTAND Pillar):} Create an NLP-based understanding engine that:
+    \begin{itemize}
+        \item Classifies user intent (explain, recommend, apply, learn) using machine learning
+        \item Extracts entities and concepts from natural language queries
+        \item Generates semantic embeddings for similarity matching
+        \item Detects learning level and local context requirements
+    \end{itemize}
+    
+    \item \textbf{Reasoning Capability (REASON Pillar):} Build a knowledge graph-based reasoning engine that:
+    \begin{itemize}
+        \item Traverses concept relationships to find relevant resources
+        \item Computes multi-factor relevance scores (semantic similarity, knowledge graph proximity, learning level match)
+        \item Constructs personalized learning paths with proper prerequisite ordering
+        \item Prioritizes resources with local Ugandan context
+    \end{itemize}
+    
+    \item \textbf{Learning Capability (LEARN Pillar):} Implement a feedback mechanism that:
+    \begin{itemize}
+        \item Collects user feedback (thumbs up/down, resource interactions)
+        \item Tracks learning metrics and patterns
+        \item Adjusts recommendation scores based on learned preferences
+        \item Refines models over time through continuous learning
+    \end{itemize}
+    
+    \item \textbf{Interaction Capability (INTERACT Pillar):} Design an intuitive web interface that:
+    \begin{itemize}
+        \item Accepts natural language queries
+        \item Displays explainable recommendations with reasoning
+        \item Presents learning paths in a clear, step-by-step format
+        \item Provides interactive quizzes and direct answers
+        \item Shows categorized results (videos, articles, courses, papers, references)
+    \end{itemize}
 \end{enumerate}
 
 \subsection{Secondary Objectives}
@@ -216,217 +302,104 @@ This project addresses the following research questions:
 
 \section{Scope}
 
-This project encompasses the following components:
+This project encompasses the following components, organized according to the examination requirements:
 
+\subsection{Part A: Problem Analysis \& System Design}
 \begin{itemize}
-    \item \textbf{Frontend Development:} React-based web application with Material-UI components
-    \item \textbf{Backend API:} Flask REST API with authentication and authorization
-    \item \textbf{Data Pipeline:} Data acquisition, cleaning, preprocessing, and transformation
-    \item \textbf{NLP Processing:} Intent classification, entity extraction, semantic embedding
-    \item \textbf{Knowledge Graph:} Graph construction, relationship mapping, concept organization
-    \item \textbf{Machine Learning:} Model training, validation, and deployment
-    \item \textbf{Evaluation:} Quantitative metrics, qualitative assessment, comparative analysis
-    \item \textbf{Documentation:} Comprehensive technical and user documentation
+    \item Problem analysis document with stakeholder analysis and use cases
+    \item System architecture diagrams (high-level and cognitive processing pipeline)
+    \item Implementation plan with work breakdown structure and timeline
+\end{itemize}
+
+\subsection{Part B: Cognitive System Implementation}
+\begin{itemize}
+    \item \textbf{B1 - Data Pipeline:} Data acquisition from multiple sources (Wikipedia, Khan Academy, MIT OCW, YouTube), cleaning, preprocessing, and transformation into standardized format (implemented in Jupyter notebook)
+    \item \textbf{B2 - Understanding \& Reasoning Engine:} 
+    \begin{itemize}
+        \item Natural Language Processing: Intent classification (Multinomial Naive Bayes), entity extraction (spaCy), semantic embeddings (Sentence-BERT)
+        \item Knowledge Graph Construction: 100+ concepts with 200+ relationships using NetworkX
+        \item Machine Learning Models: Trained classifiers and similarity models
+    \end{itemize}
+    \item \textbf{B3 - Interaction Layer:} React-based web application with Flask backend API, featuring query interface, recommendation display, learning paths, and quiz system
+\end{itemize}
+
+\subsection{Part C: Evaluation \& Professional Deliverables}
+\begin{itemize}
+    \item \textbf{C1 - System Evaluation:} Performance metrics, baseline comparison, quantitative and qualitative analysis
+    \item \textbf{C2 - Ethical Analysis:} Data bias assessment, privacy considerations, cultural appropriateness
+    \item \textbf{C3 - Professional Deliverables:} Final report, presentation slides, code repository, user manual
+\end{itemize}
+
+\subsection{Technical Components}
+\begin{itemize}
+    \item \textbf{Frontend:} React 18.2 with Material-UI 5.14, Axios for API communication
+    \item \textbf{Backend:} Flask REST API with JWT authentication, CORS support
+    \item \textbf{NLP Services:} spaCy, sentence-transformers, scikit-learn
+    \item \textbf{Knowledge Graph:} NetworkX for graph construction and traversal
+    \item \textbf{Data Storage:} JSON files for content and user data
+    \item \textbf{Web Scraping:} BeautifulSoup and requests for content enrichment
 \end{itemize}
 
 \section{Significance of the Study}
 
-This project contributes to several areas:
-
-\begin{enumerate}
-    \item \textbf{Educational Technology:} Advances the application of AI in education
-    \item \textbf{Cognitive Computing:} Demonstrates practical implementation of cognitive principles
-    \item \textbf{Local Context:} Shows importance of culturally appropriate technology
-    \item \textbf{Open Education:} Supports access to quality educational resources
-    \item \textbf{Academic Research:} Contributes to research in educational AI and recommender systems
-\end{enumerate}
+This project contributes to:
+\begin{itemize}
+    \item Practical demonstration of cognitive computing principles in education
+    \item Integration of local context in educational AI systems
+    \item Improved access to personalized learning resources for Ugandan students
+    \item Research in educational recommender systems with cultural context
+\end{itemize}
 
 \section{Report Organization}
 
-This report is organized as follows:
-
-\begin{itemize}
-    \item \textbf{Chapter 2:} Literature Review - Survey of related work and existing solutions
-    \item \textbf{Chapter 3:} System Design and Architecture - Detailed system architecture and design decisions
-    \item \textbf{Chapter 4:} Implementation - Technical implementation details of all components
-    \item \textbf{Chapter 5:} Results and Evaluation - Performance metrics and comparative analysis
-    \item \textbf{Chapter 6:} Discussion - Analysis of results and limitations
-    \item \textbf{Chapter 7:} Conclusion and Future Work - Summary and recommendations
-\end{itemize}
+This report is organized into seven chapters covering problem analysis, system design, implementation, evaluation, discussion, and conclusions, aligned with the Cognitive Computing examination requirements.
 
 \chapter{Literature Review}
 
-\section{Introduction}
-
-This chapter reviews existing literature on educational recommender systems, cognitive computing, natural language processing, and knowledge graphs. The review provides context for the design decisions and establishes the foundation for this project.
-
 \section{Educational Recommender Systems}
 
-\subsection{Overview}
+Educational recommender systems use various techniques to suggest learning resources. Existing platforms like Khan Academy and Coursera provide quality content but lack local context integration and real-time personalization based on natural language queries.
 
-Educational recommender systems use various techniques to suggest learning resources to students. These systems can be classified into several categories:
+\section{Cognitive Computing Principles}
+
+Cognitive computing systems are characterized by four essential capabilities: \textbf{Understand} (perceive and interpret information), \textbf{Reason} (analyze and draw conclusions), \textbf{Learn} (improve through experience), and \textbf{Interact} (communicate naturally with users). This project implements all four pillars in an educational context.
+
+\section{Relevant Technologies}
 
 \begin{itemize}
-    \item \textbf{Content-Based Filtering:} Recommends resources similar to those the user has interacted with previously
-    \item \textbf{Collaborative Filtering:} Recommends resources based on preferences of similar users
-    \item \textbf{Hybrid Approaches:} Combines multiple recommendation techniques
-    \item \textbf{Knowledge-Based:} Uses explicit knowledge about users and items
-    \item \textbf{Context-Aware:} Considers contextual information in recommendations
+    \item \textbf{Natural Language Processing:} Intent classification using machine learning (Multinomial Naive Bayes), entity extraction using spaCy, semantic embeddings using Sentence-BERT
+    \item \textbf{Knowledge Graphs:} NetworkX for graph construction and traversal, representing concepts as nodes and relationships as edges
+    \item \textbf{Machine Learning:} scikit-learn for classification and similarity matching
 \end{itemize}
 
-\subsection{Existing Platforms}
+\section{Gap Analysis}
 
-\subsubsection{Khan Academy}
-
-Khan Academy is a comprehensive educational platform offering:
-\begin{itemize}
-    \item Video lessons across multiple subjects
-    \item Practice exercises with instant feedback
-    \item Personalized learning dashboard
-    \item Progress tracking and analytics
-\end{itemize}
-
-\textbf{Limitations:}
-\begin{itemize}
-    \item Lacks local context for non-Western students
-    \item Limited personalization based on learning style
-    \item No integration with university curricula
-    \item Primarily focused on K-12 education
-\end{itemize}
-
-\subsubsection{Coursera and edX}
-
-Massive Open Online Course (MOOC) platforms providing:
-\begin{itemize}
-    \item University-level courses
-    \item Certificates and degrees
-    \item Video content and assessments
-    \item Discussion forums
-\end{itemize}
-
-\textbf{Limitations:}
-\begin{itemize}
-    \item Not tailored to individual institutions
-    \item Minimal local context integration
-    \item Limited real-time personalization
-    \item Requires significant time commitment
-\end{itemize}
-
-\subsection{Gap Analysis}
-
-Existing educational platforms have several gaps that this project addresses:
-
+Existing educational platforms have gaps that Elimu Hub addresses:
 \begin{enumerate}
-    \item \textbf{Cognitive Understanding:} Most systems use simple keyword matching rather than deep understanding
-    \item \textbf{Local Context:} Limited integration of local examples and applications
-    \item \textbf{Real-time Personalization:} Few systems provide instant, query-specific recommendations
-    \item \textbf{Knowledge Reasoning:} Limited use of knowledge graphs for reasoning
-    \item \textbf{Continuous Learning:} Most systems don't actively learn from user feedback
+    \item Most systems use simple keyword matching rather than deep understanding
+    \item Limited integration of local examples and applications
+    \item Few systems provide instant, query-specific recommendations
+    \item Limited use of knowledge graphs for reasoning
+    \item Most systems don't actively learn from user feedback
 \end{enumerate}
-
-\section{Cognitive Computing}
-
-\subsection{Four Pillars of Cognitive Computing}
-
-Cognitive computing systems are characterized by four essential capabilities:
-
-\begin{enumerate}
-    \item \textbf{Understand:} Perceive and interpret information from various sources
-    \item \textbf{Reason:} Analyze information and draw conclusions
-    \item \textbf{Learn:} Improve performance through experience
-    \item \textbf{Interact:} Communicate naturally with users
-\end{enumerate}
-
-\subsection{Applications in Education}
-
-Cognitive computing has been applied in education for:
-\begin{itemize}
-    \item Intelligent tutoring systems
-    \item Automated essay grading
-    \item Learning analytics
-    \item Personalized learning paths
-    \item Student support chatbots
-\end{itemize}
-
-\section{Natural Language Processing}
-
-\subsection{Intent Classification}
-
-Intent classification identifies the purpose of a user's query. Common techniques include:
-\begin{itemize}
-    \item Machine learning classifiers (SVM, Random Forest, Neural Networks)
-    \item Deep learning models (LSTM, BERT, Transformers)
-    \item Rule-based systems
-\end{itemize}
-
-\subsection{Entity Extraction}
-
-Named Entity Recognition (NER) extracts meaningful entities from text:
-\begin{itemize}
-    \item Concepts and topics
-    \item Technical terms
-    \item Names and locations
-    \item Relationships
-\end{itemize}
-
-\subsection{Semantic Similarity}
-
-Semantic similarity measures meaning similarity between texts:
-\begin{itemize}
-    \item Word2Vec and GloVe embeddings
-    \item Sentence-BERT for sentence embeddings
-    \item Transformer-based models
-\end{itemize}
-
-\section{Knowledge Graphs}
-
-\subsection{Definition and Structure}
-
-Knowledge graphs represent information as:
-\begin{itemize}
-    \item \textbf{Nodes:} Entities (concepts, resources, topics)
-    \item \textbf{Edges:} Relationships between entities
-    \item \textbf{Attributes:} Properties of nodes and edges
-\end{itemize}
-
-\subsection{Applications}
-
-Knowledge graphs are used for:
-\begin{itemize}
-    \item Question answering systems
-    \item Recommendation engines
-    \item Information retrieval
-    \item Semantic search
-\end{itemize}
-
-\subsection{Construction Techniques}
-
-Methods for building knowledge graphs include:
-\begin{itemize}
-    \item Manual curation
-    \item Automated extraction from text
-    \item Crowdsourcing
-    \item Hybrid approaches
-\end{itemize}
-
-\section{Summary}
-
-This literature review reveals that while significant progress has been made in educational technology, there remains a need for systems that:
-\begin{enumerate}
-    \item Integrate cognitive computing principles comprehensively
-    \item Provide real-time, personalized recommendations
-    \item Incorporate local context effectively
-    \item Use knowledge graphs for reasoning
-    \item Learn continuously from user interactions
-\end{enumerate}
-
-\textbf{Elimu Hub} addresses these gaps by implementing a complete cognitive computing system with local context integration and knowledge-based reasoning.
 
 \chapter{System Design and Architecture}
 
 \section{System Overview}
 
-\textbf{Elimu Hub} is designed as a three-tier cognitive computing system that processes student learning queries and provides personalized, contextually relevant recommendations. Figure \ref{fig:system_architecture} shows the high-level system architecture.
+\textbf{Elimu Hub} is designed as a three-tier cognitive computing system that processes natural language learning queries and provides personalized, contextually relevant educational recommendations. The system implements Scenario 3 (Personalized Educational Recommender) from the Cognitive Computing examination requirements, demonstrating all four cognitive pillars through a complete, functional web application.
+
+The system accepts queries like "Explain the basics of quantum computing and show me how it could be relevant for solving problems in Uganda" and responds with:
+\begin{itemize}
+    \item Intent classification (explain + local application)
+    \item Extracted concepts (quantum computing, basics, Uganda)
+    \item Direct answers with key words
+    \item Categorized recommendations (videos, articles, courses, papers, references)
+    \item Personalized learning path organized by difficulty
+    \item Local context integration highlighting Ugandan applications
+\end{itemize}
+
+Figure \ref{fig:system_architecture} shows the high-level system architecture.
 
 \begin{figure}[H]
     \centering
@@ -995,57 +968,17 @@ def generate_learning_path(recommendations):
 
 \section{Frontend Implementation}
 
-\subsection{Main Application Component}
+The React frontend provides an intuitive interface with:
+\begin{itemize}
+    \item Query input with natural language processing
+    \item Real-time result display with categorized recommendations
+    \item Learning path visualization
+    \item Interactive quiz system with detailed scoring
+    \item Optional authentication (login dialog)
+    \item Material-UI components with educational design theme
+\end{itemize}
 
-The main App component manages global state:
-
-\begin{lstlisting}[language=JavaScript, caption=React App Component]
-function App() {
-  const [query, setQuery] = useState('');
-  const [recommendations, setRecommendations] = useState(null);
-  const [authToken, setAuthToken] = useState(null);
-  
-  const handleQuery = async () => {
-    const response = await axios.post(
-      '/api/query', 
-      { query }
-    );
-    setRecommendations(response.data.recommendations);
-  };
-  
-  return (
-    <Container>
-      <QueryInput 
-        value={query} 
-        onChange={setQuery}
-        onSubmit={handleQuery}
-      />
-      <Results recommendations={recommendations} />
-    </Container>
-  );
-}
-\end{lstlisting}
-
-\subsection{Authentication Implementation}
-
-JWT-based authentication with refresh tokens:
-
-\begin{lstlisting}[language=JavaScript, caption=Authentication Logic]
-const login = async (username, password) => {
-  const response = await axios.post('/api/auth/login', {
-    username,
-    password
-  });
-  
-  const { token } = response.data;
-  
-  // Store token
-  localStorage.setItem('token', token);
-  axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  
-  return token;
-};
-\end{lstlisting}
+The main App component manages global state for queries, recommendations, learning paths, and user authentication. All API calls use Axios with proper error handling.
 
 \section{Backend Implementation}
 
@@ -1129,7 +1062,7 @@ describe('Query Processing', () => {
 
 \section{System Screenshots}
 
-This section presents screenshots of the implemented system showing key features and functionality.
+This section presents screenshots of the implemented Elimu Hub system showing key features and functionality. The system is a fully functional web application accessible at \texttt{http://localhost:3000} with the backend API running on \texttt{http://localhost:5000}. All screenshots demonstrate the actual working system with real query processing, recommendation generation, and learning path construction.
 
 \subsection{Login and Authentication}
 
@@ -1567,44 +1500,26 @@ The system demonstrates potential impact in several areas:
 
 \section{Limitations}
 
-\subsection{Current Limitations}
-
-\begin{enumerate}
-    \item \textbf{Knowledge Graph Coverage:} Currently 100+ concepts; could be expanded to 1000+
-    \item \textbf{Multilingual Support:} Limited to English; local languages not yet supported
-    \item \textbf{Content Volume:} Educational content dataset could be larger
-    \item \textbf{Offline Capability:} Requires internet connection
-    \item \textbf{Mobile Optimization:} Primarily designed for desktop browsers
-\end{enumerate}
-
-\subsection{Technical Limitations}
-
+Current limitations include:
 \begin{itemize}
-    \item \textbf{Intent Classification:} Some edge cases still misclassified
-    \item \textbf{Entity Extraction:} Complex technical terms occasionally missed
-    \item \textbf{Local Context:} Some queries need better local example matching
-    \item \textbf{Scalability:} Current setup supports 50+ concurrent users; needs optimization for larger scale
+    \item Knowledge graph coverage (100+ concepts) could be expanded
+    \item Limited to English language queries
+    \item Requires internet connection (no offline mode)
+    \item Primarily designed for desktop browsers
+    \item Some edge cases in intent classification and entity extraction
+    \item Current setup supports 50+ concurrent users; needs optimization for larger scale
 \end{itemize}
 
 \section{Lessons Learned}
 
-\subsection{Technical Lessons}
-
-\begin{enumerate}
-    \item \textbf{Data Quality is Critical:} Good data is essential for ML model performance
-    \item \textbf{Iterative Development:} Agile approach enabled rapid iteration and improvement
-    \item \textbf{User Feedback:} Essential for understanding real-world usage and needs
-    \item \textbf{Performance Optimization:} Early optimization saved significant refactoring later
-    \item \textbf{Testing:} Comprehensive testing caught critical bugs early
-\end{enumerate}
-
-\subsection{Project Management Lessons}
-
+Key lessons from this project:
 \begin{itemize}
-    \item \textbf{Planning:} Detailed planning prevented scope creep
-    \item \textbf{Documentation:} Good documentation facilitated development
-    \item \textbf{Version Control:} Git enabled effective code management
-    \item \textbf{Milestones:} Clear milestones maintained project momentum
+    \item Data quality is critical for ML model performance
+    \item Iterative development enables rapid improvement
+    \item User feedback is essential for understanding real-world needs
+    \item Early performance optimization prevents later refactoring
+    \item Comprehensive testing catches critical bugs early
+    \item Local context integration significantly improves user satisfaction
 \end{itemize}
 
 \chapter{Conclusion and Future Work}
@@ -1662,123 +1577,32 @@ The project achieved all its objectives:
 
 \section{Future Work}
 
-\subsection{Short-term Enhancements (3-6 months)}
+\subsection{Immediate Enhancements}
 
-\begin{enumerate}
-    \item \textbf{Expand Knowledge Graph:}
-    \begin{itemize}
-        \item Add 500+ more concepts
-        \item Include more relationship types
-        \item Add temporal relationships
-        \item Integrate external knowledge bases
-    \end{itemize}
-    
-    \item \textbf{Improve Multilingual Support:}
-    \begin{itemize}
-        \item Add Luganda language support
-        \item Support Acholi, Runyankole
-        \item Implement language detection
-        \item Create bilingual resources
-    \end{itemize}
-    
-    \item \textbf{Enhanced Personalization:}
-    \begin{itemize}
-        \item Track learning progress
-        \item Adapt to learning style
-        \item Provide personalized difficulty adjustment
-        \item Recommend based on history
-    \end{itemize}
-    
-    \item \textbf{Mobile Application:}
-    \begin{itemize}
-        \item Develop React Native app
-        \item Optimize for mobile screens
-        \item Add offline mode
-        \item Enable push notifications
-    \end{itemize}
-\end{enumerate}
-
-\subsection{Medium-term Goals (6-12 months)}
-
-\begin{enumerate}
-    \item \textbf{Integration with UCU LMS:}
-    \begin{itemize}
-        \item Connect with course management
-        \item Sync with course syllabi
-        \item Integrate assignments
-        \item Link with grading system
-    \end{itemize}
-    
-    \item \textbf{Collaborative Learning:}
-    \begin{itemize}
-        \item Study groups functionality
-        \item Peer-to-peer recommendations
-        \item Discussion forums
-        \item Shared learning paths
-    \end{itemize}
-    
-    \item \textbf{Advanced Analytics:}
-    \begin{itemize}
-        \item Learning analytics dashboard
-        \item Performance prediction
-        \item Knowledge gap identification
-        \item Progress visualization
-    \end{itemize}
-    
-    \item \textbf{Content Creation Tools:}
-    \begin{itemize}
-        \item Allow educators to add content
-        \item Quiz creation interface
-        \item Resource curation tools
-        \item Quality review system
-    \end{itemize}
-\end{enumerate}
-
-\subsection{Long-term Vision (1-3 years)}
-
-\begin{enumerate}
-    \item \textbf{AI Tutoring System:}
-    \begin{itemize}
-        \item Conversational AI tutor
-        \item Personalized explanations
-        \item Interactive problem solving
-        \item Adaptive questioning
-    \end{itemize}
-    
-    \item \textbf{Multimodal Understanding:}
-    \begin{itemize}
-        \item Image recognition for diagrams
-        \item Audio processing for lectures
-        \item Video analysis for tutorials
-        \item Document parsing (PDFs, slides)
-    \end{itemize}
-    
-    \item \textbf{Scale to National Level:}
-    \begin{itemize}
-        \item Deploy to multiple universities
-        \item Support different educational levels
-        \item Partner with Ministry of Education
-        \item Create national knowledge base
-    \end{itemize}
-    
-    \item \textbf{Research Contributions:}
-    \begin{itemize}
-        \item Publish research papers
-        \item Share datasets publicly
-        \item Release open-source components
-        \item Contribute to educational AI field
-    \end{itemize}
-\end{enumerate}
-
-\subsection{Research Directions}
-
-Future research could explore:
 \begin{itemize}
-    \item Advanced knowledge graph reasoning techniques
-    \item Transfer learning for low-resource languages
-    \item Explainable AI for educational recommendations
-    \item Cross-cultural educational AI systems
-    \item Federated learning for privacy-preserving personalization
+    \item Expand knowledge graph with more concepts and relationships
+    \item Improve multilingual support (Luganda, Acholi, Runyankole)
+    \item Enhance personalization based on learning history
+    \item Develop mobile-responsive interface
+    \item Add more educational content sources
+\end{itemize}
+
+\subsection{Medium-term Goals}
+
+\begin{itemize}
+    \item Integration with university learning management systems
+    \item Advanced learning analytics and progress tracking
+    \item Collaborative learning features
+    \item Content creation tools for educators
+\end{itemize}
+
+\subsection{Long-term Vision}
+
+\begin{itemize}
+    \item Scale to multiple Ugandan universities
+    \item Multimodal understanding (images, audio, video)
+    \item Conversational AI tutoring capabilities
+    \item National-level deployment with Ministry of Education partnership
 \end{itemize}
 
 \section{Final Remarks}
@@ -1831,61 +1655,30 @@ Holmes, W., Bialik, M., \& Fadel, C. (2019). \textit{Artificial Intelligence in 
 
 \section{Prerequisites}
 
-\subsection{Software Requirements}
+Required software: Python 3.9+, Node.js 16+, npm 7+, Git, and a modern web browser.
 
-\begin{itemize}
-    \item Python 3.12 or higher
-    \item Node.js 16 or higher
-    \item npm 7 or higher
-    \item Git
-    \item Modern web browser (Chrome, Firefox, Edge)
-\end{itemize}
+\section{Setup Instructions}
 
-\section{Backend Setup}
+\subsection{Backend}
+\begin{enumerate}
+    \item Navigate to \texttt{Part\_B/backend}
+    \item Create virtual environment: \texttt{python -m venv venv}
+    \item Activate: \texttt{.\textbackslash venv\textbackslash Scripts\textbackslash activate} (Windows) or \texttt{source venv/bin/activate} (Mac/Linux)
+    \item Install dependencies: \texttt{pip install -r requirements.txt}
+    \item Download spaCy model: \texttt{python -m spacy download en\_core\_web\_sm}
+    \item Run server: \texttt{python app.py}
+\end{enumerate}
 
-\begin{lstlisting}[language=bash, caption=Backend Installation]
-# Navigate to backend directory
-cd Part_B/backend
-
-# Create virtual environment
-python -m venv venv
-
-# Activate virtual environment (Windows)
-.\venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Download spaCy model
-python -m spacy download en_core_web_sm
-
-# Initialize system
-python initialize_system.py
-
-# Run backend server
-python run_app.py
-\end{lstlisting}
-
-\section{Frontend Setup}
-
-\begin{lstlisting}[language=bash, caption=Frontend Installation]
-# Navigate to frontend directory
-cd Part_B/frontend
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
-\end{lstlisting}
+\subsection{Frontend}
+\begin{enumerate}
+    \item Navigate to \texttt{Part\_B/frontend}
+    \item Install dependencies: \texttt{npm install}
+    \item Start server: \texttt{npm start}
+\end{enumerate}
 
 \section{Access}
 
-\begin{itemize}
-    \item Frontend: \url{http://localhost:3000}
-    \item Backend API: \url{http://localhost:5000}
-    \item Health Check: \url{http://localhost:5000/api/health}
-\end{itemize}
+Frontend: \url{http://localhost:3000}, Backend API: \url{http://localhost:5000}
 
 \chapter{User Manual}
 
@@ -2073,4 +1866,13 @@ Tests & 10 & 1,000+ \\
 \end{table}
 
 \end{document}
+
+
+
+
+
+
+
+
+
 

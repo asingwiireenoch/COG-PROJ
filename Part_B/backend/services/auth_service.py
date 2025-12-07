@@ -33,44 +33,7 @@ def _save_users(users):
         json.dump(users, f, indent=2)
 
 
-def validate_username(username: str):
-    """Validate username format and length"""
-    if not username or not isinstance(username, str):
-        return False, 'Username is required'
-    username = username.strip()
-    if len(username) < 3:
-        return False, 'Username must be at least 3 characters long'
-    if len(username) > 50:
-        return False, 'Username must be less than 50 characters'
-    if not username.replace('_', '').replace('-', '').isalnum():
-        return False, 'Username can only contain letters, numbers, underscores, and hyphens'
-    return True, ''
-
-
-def validate_password(password: str):
-    """Validate password strength"""
-    if not password or not isinstance(password, str):
-        return False, 'Password is required'
-    if len(password) < 6:
-        return False, 'Password must be at least 6 characters long'
-    if len(password) > 128:
-        return False, 'Password must be less than 128 characters'
-    return True, ''
-
-
 def register_user(username: str, password: str) -> dict:
-    """Register a new user with validation"""
-    # Validate username
-    username_valid, username_error = validate_username(username)
-    if not username_valid:
-        raise ValueError(username_error)
-    
-    # Validate password
-    password_valid, password_error = validate_password(password)
-    if not password_valid:
-        raise ValueError(password_error)
-    
-    username = username.strip()
     users = _load_users()
     if username in users:
         raise ValueError('User already exists')
@@ -97,12 +60,8 @@ def verify_user(username: str, password: str) -> dict | None:
 
 
 def generate_token(user: dict) -> str:
-    username = user.get('username')
-    if not username:
-        raise ValueError('User must have a username')
-    
     payload = {
-        'sub': username,
+        'sub': user.get('username'),
         'iat': datetime.utcnow(),
         'exp': datetime.utcnow() + timedelta(seconds=JWT_EXP_SECONDS)
     }
@@ -111,12 +70,8 @@ def generate_token(user: dict) -> str:
 
 
 def generate_refresh_token(user: dict) -> str:
-    username = user.get('username')
-    if not username:
-        raise ValueError('User must have a username')
-    
     payload = {
-        'sub': username,
+        'sub': user.get('username'),
         'iat': datetime.utcnow(),
         'exp': datetime.utcnow() + timedelta(seconds=JWT_REFRESH_EXP_SECONDS),
         'type': 'refresh'
@@ -124,34 +79,26 @@ def generate_refresh_token(user: dict) -> str:
     token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
     # store refresh token (allow multiple tokens per user)
-    try:
-        users = _load_users()
-        u = users.get(username)
-        if u is not None:
-            u.setdefault('refresh_tokens', []).append({'token': token, 'created_at': datetime.utcnow().isoformat()})
-            _save_users(users)
-    except Exception as e:
-        # Log error but don't fail token generation
-        print(f"Warning: Could not save refresh token to users.json: {e}")
+    users = _load_users()
+    u = users.get(user.get('username'))
+    if u is not None:
+        u.setdefault('refresh_tokens', []).append({'token': token, 'created_at': datetime.utcnow().isoformat()})
+        _save_users(users)
     return token
 
 
 def revoke_refresh_token(token: str) -> bool:
-    try:
-        users = _load_users()
-        changed = False
-        for uname, u in users.items():
-            tokens = u.get('refresh_tokens', [])
-            newt = [t for t in tokens if t.get('token') != token]
-            if len(newt) != len(tokens):
-                u['refresh_tokens'] = newt
-                changed = True
-        if changed:
-            _save_users(users)
-        return changed
-    except Exception as e:
-        print(f"Warning: Could not revoke refresh token: {e}")
-        return False
+    users = _load_users()
+    changed = False
+    for uname, u in users.items():
+        tokens = u.get('refresh_tokens', [])
+        newt = [t for t in tokens if t.get('token') != token]
+        if len(newt) != len(tokens):
+            u['refresh_tokens'] = newt
+            changed = True
+    if changed:
+        _save_users(users)
+    return changed
 
 
 def verify_refresh_token(token: str) -> dict | None:
@@ -173,29 +120,6 @@ def verify_refresh_token(token: str) -> dict | None:
 
 
 def decode_token(token: str) -> dict:
-    """Decode and validate JWT token"""
-    try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        return payload
-    except jwt.ExpiredSignatureError:
-        raise ValueError('Token has expired')
-    except jwt.InvalidTokenError as e:
-        raise ValueError(f'Invalid token: {str(e)}')
-
-
-def verify_token(token: str) -> dict | None:
-    """Verify access token and return user info"""
-    try:
-        payload = decode_token(token)
-        # Ensure it's not a refresh token
-        if payload.get('type') == 'refresh':
-            return None
-        username = payload.get('sub')
-        if not username:
-            return None
-        users = _load_users()
-        user = users.get(username)
-        return user
-    except Exception:
-        return None
+    payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    return payload
 

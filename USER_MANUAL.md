@@ -5,11 +5,11 @@
 2. [Getting Started](#getting-started)
 3. [Features Overview](#features-overview)
 4. [Using the System](#using-the-system)
-5. [Authentication](#authentication)
+5. [System Access](#system-access)
 6. [Querying the System](#querying-the-system)
 7. [Understanding Results](#understanding-results)
 8. [Learning Paths](#learning-paths)
-9. [Admin Features](#admin-features)
+9. [Additional Features](#additional-features)
 10. [Troubleshooting](#troubleshooting)
 
 ---
@@ -43,20 +43,12 @@
 
 1. Open your web browser
 2. Navigate to: `http://localhost:3000` (if running locally)
-3. The system will prompt you to sign in or create an account
+3. The system is open - no authentication required!
 
 ### First Time Setup
 
-1. **Create Account**
-   - Click "Create account" button
-   - Enter username (3-50 characters, letters, numbers, _, -)
-   - Enter password (minimum 6 characters)
-   - Click "Create"
-
-2. **Sign In**
-   - Enter your username and password
-   - Click "Sign in"
-   - You'll be redirected to the main interface
+**Note**: The system is now open and does not require authentication. You can start using it immediately.
+   - No setup required! The system is open and ready to use.
 
 ---
 
@@ -114,34 +106,9 @@
 
 ---
 
-## 5. Authentication
+## 5. System Access
 
-### Creating an Account
-
-1. Click "Create account" or "Login" button
-2. Select "Create an account" option
-3. Enter:
-   - **Username**: 3-50 characters (letters, numbers, _, -)
-   - **Password**: Minimum 6 characters
-4. Click "Create"
-5. You'll be automatically signed in
-
-### Signing In
-
-1. Click "Login" button
-2. Enter your username and password
-3. Click "Sign in"
-
-### Profile Management
-
-1. Click your avatar in the header
-2. View your profile information
-3. See account creation date
-
-### Logging Out
-
-1. Click the logout icon (door icon) in the header
-2. You'll be signed out and redirected to login
+**Note**: Elimu Hub is an open system - no authentication is required. All features are accessible immediately upon accessing the interface. Simply navigate to `http://localhost:3000` and start using the system.
 
 ---
 
@@ -242,13 +209,13 @@ A personalized step-by-step journey through a topic, organized by difficulty and
 
 ---
 
-## 9. Admin Features
+## 9. Additional Features
 
-### Accessing Admin Panel
+### Quiz Management
 
-1. Sign in as an admin user
-2. Click the book icon (MenuBook) in the header
-3. Admin panel opens
+1. Click the quiz button in the interface
+2. Create, edit, or delete quizzes
+3. All features are accessible without authentication
 
 ### Managing Quizzes
 
@@ -296,9 +263,9 @@ A personalized step-by-step journey through a topic, organized by difficulty and
 **Problem:** Token expired
 
 **Solutions:**
-1. Sign out and sign in again
+1. Refresh the page
 2. Clear browser cache
-3. Check system time is correct
+3. Check that backend is running on port 5000
 
 #### Slow Response Times
 
@@ -388,5 +355,14 @@ A personalized step-by-step journey through a topic, organized by difficulty and
 **Last Updated:** [Current Date]  
 **Version:** 1.0  
 **For Technical Support:** See README.md or project repository
+
+
+
+
+
+
+
+
+
 
 

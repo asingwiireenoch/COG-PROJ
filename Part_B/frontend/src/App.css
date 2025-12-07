@@ -1,249 +1,1076 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Green / White theme */
-  --bg-1: #f3fff4;
-  /* subtle mint */
-  --primary-1: #10b981;
-  /* emerald */
-  --primary-2: #059669;
-  /* darker emerald */
-  --accent: #34d399;
-  /* light accent */
-  --muted: #54656a;
-  /* neutral muted */
-  --card-bg: #ffffff;
+  /* Educational Theme - Knowledge, Growth & Learning */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --bg-tertiary: #e2e8f0;
+  
+  /* Primary Educational Blue - Trust & Knowledge */
+  --primary-1: #2563eb;
+  --primary-2: #1e40af;
+  --primary-3: #1e3a8a;
+  --primary-light: #dbeafe;
+  --primary-lighter: #eff6ff;
+  
+  /* Accent Colors - Success & Growth */
+  --accent-blue: #3b82f6;
+  --accent-green: #10b981;
+  --accent-teal: #14b8a6;
+  --success: #059669;
+  
+  /* Text Colors */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --text-muted: #94a3b8;
+  
+  /* Neutral Colors */
+  --white: #ffffff;
+  --border-color: #e2e8f0;
+  --border-light: #f1f5f9;
+  
+  /* Shadows - Educational Depth */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  
+  /* Educational Gradients */
+  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1e40af 50%, #1e3a8a 100%);
+  --gradient-accent: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --gradient-educational: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+  --gradient-hero: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 30%, #f1f5f9 60%, #ecfdf5 100%);
 }
 
+/* Global Styles */
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-  background: linear-gradient(180deg, var(--bg-1) 0%, #f7fff9 100%);
-  color: #111827;
-
-  body {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.6) 100%),
-      radial-gradient(circle at 10% 10%, rgba(5, 150, 105, 0.03), transparent 20%),
-      repeating-linear-gradient(45deg, rgba(16, 24, 40, 0.01) 0px, rgba(16, 24, 40, 0.01) 1px, transparent 1px, transparent 8px);
-    background-blend-mode: normal, screen, overlay;
-  }
-
+  padding: 0;
+  font-family: 'Inter', 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--gradient-hero);
+  color: var(--text-primary);
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  
+  /* Educational Pattern Background */
+  background-image: 
+    radial-gradient(circle at 15% 25%, rgba(37, 99, 235, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.03) 0%, transparent 50%),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 15px,
+      rgba(37, 99, 235, 0.015) 15px,
+      rgba(37, 99, 235, 0.015) 30px
+    );
+  background-attachment: fixed;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 60px 60px;
 }
 
+/* Typography - Educational Focus */
 .App {
   text-align: left;
-
-  .hero-title,
-  .MuiTypography-h2 {
-    text-shadow: 0 6px 24px rgba(46, 56, 90, 0.18);
-  }
+  min-height: 100vh;
 }
 
-.rec-image {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(5, 150, 105, 0.08));
-  display: block;
+.hero-title,
+.MuiTypography-h1,
+.MuiTypography-h2 {
+  font-family: 'Merriweather', 'Poppins', serif;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-/* Hero styling fallback (MUI uses sx, but these help global consistency) */
-.hero-title {
-  .rec-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
-    font-weight: 700;
-  }
-
-  letter-spacing: -0.5px;
+.MuiTypography-h3,
+.MuiTypography-h4 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
 
-/* Buttons and interactive elements */
-button,
-.MuiButton-root,
-a {
-  font-family: 'Inter', sans-serif;
+.MuiTypography-h5,
+.MuiTypography-h6 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.MuiTypography-body1,
+.MuiTypography-body2 {
+  font-family: 'Inter', 'Poppins', sans-serif;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+/* Educational AppBar */
+.MuiAppBar-root {
+  background: var(--gradient-primary) !important;
+  box-shadow: var(--shadow-lg) !important;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.MuiAppBar-root .MuiToolbar-root {
+  padding: 12px 24px;
+}
+
+/* Educational Buttons */
+.MuiButton-root {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  border-radius: 12px;
+  padding: 12px 28px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.01em;
+}
+
+.MuiButton-contained {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-md);
+  border: none;
+}
+
+.MuiButton-contained:hover {
+  background: var(--gradient-accent);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+.MuiButton-contained:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-md);
+}
+
+.MuiButton-outlined {
+  border: 2px solid var(--primary-1);
+  color: var(--primary-1);
+  background: transparent;
+  padding: 10px 26px;
+}
+
+.MuiButton-outlined:hover {
+  background: var(--primary-1);
+  color: white;
+  border-color: var(--primary-1);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.MuiButton-text {
+  color: var(--primary-1);
+  font-weight: 600;
+}
+
+.MuiButton-text:hover {
+  background: var(--primary-lighter);
+}
+
+/* Educational Cards */
+.MuiCard-root {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(to bottom, #ffffff 0%, #fafbfc 100%);
+}
+
+.MuiCard-root::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .MuiCard-root:hover {
   transform: translateY(-6px) scale(1.01);
-  box-shadow: 0 18px 40px rgba(16, 24, 40, 0.12);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--accent-blue);
 }
 
-/* Card subtle elevation */
-.MuiPaper-root,
-.MuiCard-root {
+.MuiCard-root:hover::before {
+  opacity: 1;
+}
+
+.MuiCardContent-root {
+  padding: 24px !important;
+}
+
+/* Educational Paper Components */
+.MuiPaper-root {
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+  background: var(--white);
+  transition: all 0.3s ease;
+}
+
+.MuiPaper-elevation1 {
+  box-shadow: var(--shadow-sm);
+}
+
+.MuiPaper-elevation2 {
+  box-shadow: var(--shadow-md);
+}
+
+.MuiPaper-elevation3 {
+  box-shadow: var(--shadow-lg);
+}
+
+.MuiPaper-elevation4 {
+  box-shadow: var(--shadow-xl);
+}
+
+/* Educational Input Fields */
+.MuiTextField-root {
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiOutlinedInput-root {
   border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+  background: var(--white);
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
 }
 
-/* Smooth transitions for interactive UI */
-:focus {
-  outline: 3px solid rgba(16, 185, 129, 0.18);
-  outline-offset: 2px;
+.MuiOutlinedInput-root:hover {
+  box-shadow: var(--shadow-xs);
 }
 
-* {
-  transition: color 180ms ease, background-color 220ms ease, border-color 200ms ease, box-shadow 220ms ease;
+.MuiOutlinedInput-root.Mui-focused {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--primary-1);
 }
 
-/* Scrollbar (modern subtle look) */
-::-webkit-scrollbar {
-  width: 10px;
+.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--primary-1);
+  border-width: 2px;
+}
+
+.MuiInputLabel-root {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.MuiInputLabel-root.Mui-focused {
+  color: var(--primary-1);
+  font-weight: 600;
+}
+
+/* Educational Chips */
+.MuiChip-root {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  border-radius: 10px;
+  height: 32px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.MuiChip-colorPrimary {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-xs);
+}
+
+.MuiChip-colorPrimary:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.MuiChip-outlined {
+  border: 2px solid var(--primary-1);
+  color: var(--primary-1);
+  background: var(--white);
+}
+
+.MuiChip-outlined:hover {
+  background: var(--primary-lighter);
+  border-color: var(--accent-blue);
+}
+
+/* Educational Alerts */
+.MuiAlert-root {
+  border-radius: 14px;
+  font-family: 'Inter', sans-serif;
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid;
+}
+
+.MuiAlert-standardSuccess {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.06));
+  border-left-color: var(--success);
+  color: var(--text-primary);
+}
+
+.MuiAlert-standardError {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.06));
+  border-left-color: #ef4444;
+  color: var(--text-primary);
+}
+
+.MuiAlert-standardInfo {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0.06));
+  border-left-color: var(--primary-1);
+  color: var(--text-primary);
+}
+
+.MuiAlert-standardWarning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.06));
+  border-left-color: #f59e0b;
+  color: var(--text-primary);
+}
+
+/* Educational Progress Bars */
+.MuiLinearProgress-root {
+  border-radius: 12px;
   height: 10px;
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.MuiLinearProgress-bar {
+  border-radius: 12px;
+  background: var(--gradient-primary);
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+
+.MuiCircularProgress-root {
+  color: var(--primary-1);
+}
+
+/* Educational Dialogs */
+.MuiDialog-paper {
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-2xl) !important;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.MuiDialogTitle-root {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 24px 24px 16px 24px;
+  background: var(--gradient-educational);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.MuiDialogContent-root {
+  padding: 24px !important;
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiDialogActions-root {
+  padding: 16px 24px 24px 24px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+/* Educational Stepper */
+.MuiStepper-root {
+  background: transparent;
+  padding: 24px 0;
+}
+
+.MuiStepLabel-root {
+  font-family: 'Poppins', sans-serif;
+}
+
+.MuiStepLabel-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.MuiStepLabel-active .MuiStepLabel-label {
+  color: var(--primary-1);
+  font-weight: 700;
+}
+
+.MuiStepLabel-completed .MuiStepLabel-label {
+  color: var(--success);
+}
+
+.MuiStepIcon-root {
+  color: var(--text-tertiary);
+  font-size: 28px;
+}
+
+.MuiStepIcon-active {
+  color: var(--primary-1);
+}
+
+.MuiStepIcon-completed {
+  color: var(--success);
+}
+
+/* Educational Grid */
+.MuiGrid-container {
+  margin: -12px;
+}
+
+.MuiGrid-item {
+  padding: 12px;
+}
+
+/* Educational Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-secondary);
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.9));
-  border-radius: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: var(--gradient-primary);
+  border-radius: 10px;
+  border: 2px solid var(--bg-secondary);
+  transition: background 0.3s ease;
 }
 
-/* Gradient text utility */
-.gradient-text {
-  background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gradient-accent);
 }
 
-/* Subtle pulse for attention elements */
-@keyframes pulse-soft {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.14);
-  }
-
-  70% {
-    box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
+/* Educational Focus States */
+:focus-visible {
+  outline: 3px solid var(--primary-1);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-.pulse-soft {
-  animation: pulse-soft 2.6s infinite;
-}
-
-/* Accessible helper classes */
-.muted {
-  color: var(--muted);
-}
-
-.accent {
-  color: var(--accent);
-}
-
-/* Responsive container tweaks */
-.container-pad {
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-/* Simple utility for centered content */
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Small screens: tighten hero spacing */
-@media (max-width: 600px) {
-  .hero-title {
-    font-size: 1.6rem;
-  }
-}
-
-/* Hero decorative blob and subtle patterns */
-.hero-decor {
-  position: absolute;
-  right: -6%;
-  top: -6%;
-  width: 520px;
-  height: 520px;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15), transparent 20%), radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.08), transparent 18%), linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.22));
-  filter: blur(30px) saturate(110%);
-  border-radius: 48% 52% 60% 40% / 40% 60% 40% 60%;
-  transform: rotate(-12deg);
-  mix-blend-mode: screen;
-  opacity: 0.95;
-}
-
-/* small decorative stars / books using pseudo elements */
-.hero-decor::before,
-.hero-decor::after {
-  content: '';
-  position: absolute;
-  width: 140px;
-  height: 140px;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05));
-  border-radius: 20px;
-  transform: rotate(12deg);
-  left: 12%;
-  top: 12%;
-  opacity: 0.7;
-}
-
-/* authentication gate overlay styling adjustments (paper look) */
-.MuiPaper-root[data-auth-gate] {
-  backdrop-filter: blur(4px);
-}
-
-/* Hero emoji styling to make them pop */
-h1 span[role="img"],
-.hero-emoji {
-  font-size: 1.05em;
-  margin-right: 6px;
-  transform: translateY(2px);
-}
-
-/* Card accent stripe for learning resources */
-.MuiCard-root::before {
-  content: '';
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 6px;
-  height: 100%;
-  border-top-left-radius: 12px;
-  border-bottom-left-radius: 12px;
-  background: linear-gradient(180deg, var(--primary-1), var(--primary-2));
-  opacity: 0.18;
-  pointer-events: none;
-}
-
-/* Article and quiz buttons accent */
-.MuiPaper-root .MuiButton-contained {
-  background: linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%);
+/* Educational Selection */
+::selection {
+  background: var(--primary-1);
   color: white;
 }
 
-/* Improve contrast for small muted text */
-.MuiTypography-root.muted {
-  color: #475569;
+::-moz-selection {
+  background: var(--primary-1);
+  color: white;
 }
 
-/* Slightly larger chip styles for readability */
-.MuiChip-root {
+/* Educational Gradient Text */
+.gradient-text {
+  background: var(--gradient-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+.educational-highlight {
+  background: linear-gradient(120deg, var(--primary-light) 0%, var(--primary-light) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 0.3em;
+  background-position: 0 88%;
+  padding: 0 4px;
+}
+
+/* Educational Section Styles */
+.educational-section {
+  background: var(--gradient-educational);
+  border-left: 5px solid var(--primary-1);
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.educational-section h2,
+.educational-section h3 {
+  color: var(--primary-1);
+  margin-bottom: 16px;
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+}
+
+/* Knowledge Cards */
+.knowledge-card {
+  background: var(--white);
+  border: 2px solid var(--border-color);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.knowledge-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--gradient-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+
+.knowledge-card:hover {
+  box-shadow: var(--shadow-xl);
+  border-color: var(--accent-blue);
+  transform: translateY(-4px);
+}
+
+.knowledge-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Learning Path Styles */
+.learning-path-step {
+  position: relative;
+  padding-left: 48px;
+  margin-bottom: 32px;
+}
+
+.learning-path-step::before {
+  content: counter(step-counter);
+  counter-increment: step-counter;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.learning-path-container {
+  counter-reset: step-counter;
+}
+
+/* Educational Badge Styles */
+.educational-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-family: 'Poppins', sans-serif;
   font-weight: 600;
+  font-size: 12px;
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Educational Hero Section */
+.hero-section {
+  background: var(--gradient-hero);
+  padding: 80px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(60px);
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -5%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(50px);
+}
+
+/* Educational Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* Educational Utility Classes */
+.text-educational {
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+}
+
+.heading-educational {
+  font-family: 'Merriweather', serif;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.subheading-educational {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.body-educational {
+  font-family: 'Inter', sans-serif;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* Educational Container */
+.educational-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Responsive Design */
+@media (max-width: 960px) {
+  .hero-title,
+  .MuiTypography-h1 {
+    font-size: 2rem;
+  }
+  
+  .MuiTypography-h2 {
+    font-size: 1.75rem;
+  }
+  
+  .MuiTypography-h3 {
+    font-size: 1.5rem;
+  }
+  
+  .MuiCard-root {
+    border-radius: 16px;
+  }
+  
+  .educational-section {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-title,
+  .MuiTypography-h1 {
+    font-size: 1.75rem;
+  }
+  
+  .MuiTypography-h2 {
+    font-size: 1.5rem;
+  }
+  
+  .MuiTypography-h3 {
+    font-size: 1.25rem;
+  }
+  
+  .MuiButton-root {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+  
+  .MuiCardContent-root {
+    padding: 16px !important;
+  }
+  
+  .educational-section {
+    padding: 16px;
+    border-radius: 12px;
+  }
+}
+
+/* Educational Loading States */
+.loading-educational {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--primary-light);
+  border-top-color: var(--primary-1);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Educational Divider */
+.MuiDivider-root {
+  border-color: var(--border-color);
+  margin: 24px 0;
+}
+
+/* Educational Tooltip */
+.MuiTooltip-tooltip {
+  background: var(--text-primary);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Educational Tabs */
+.MuiTabs-root {
+  border-bottom: 2px solid var(--border-color);
+}
+
+.MuiTab-root {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--text-secondary);
+  min-height: 48px;
+}
+
+.MuiTab-root.Mui-selected {
+  color: var(--primary-1);
+  font-weight: 700;
+}
+
+.MuiTabs-indicator {
+  background: var(--gradient-primary);
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Educational List */
+.MuiList-root {
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiListItem-root {
+  border-radius: 12px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.MuiListItem-root:hover {
+  background: var(--primary-lighter);
+}
+
+.MuiListItemButton-root {
+  border-radius: 12px;
+}
+
+.MuiListItemButton-root:hover {
+  background: var(--primary-lighter);
+}
+
+/* Educational Accordion */
+.MuiAccordion-root {
+  border: 1px solid var(--border-color);
+  border-radius: 12px !important;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.MuiAccordion-root:before {
+  display: none;
+}
+
+.MuiAccordionSummary-root {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 0 16px;
+  min-height: 56px;
+}
+
+.MuiAccordionSummary-root.Mui-expanded {
+  border-radius: 12px 12px 0 0;
+}
+
+.MuiAccordionDetails-root {
+  padding: 20px 16px;
+  background: var(--white);
+  border-top: 1px solid var(--border-color);
+}
+
+/* Educational Skeleton Loading */
+.MuiSkeleton-root {
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 0%,
+    var(--bg-tertiary) 50%,
+    var(--bg-secondary) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Educational Rating/Stars */
+.MuiRating-root {
+  color: #fbbf24;
+}
+
+.MuiRating-iconFilled {
+  color: #fbbf24;
+}
+
+.MuiRating-iconEmpty {
+  color: var(--border-color);
+}
+
+/* Educational Switch */
+.MuiSwitch-root {
+  width: 58px;
+  height: 38px;
+}
+
+.MuiSwitch-switchBase {
+  color: var(--white);
+  padding: 9px;
+}
+
+.MuiSwitch-switchBase.Mui-checked {
+  color: var(--primary-1);
+}
+
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+  background: var(--primary-1);
+  opacity: 1;
+}
+
+.MuiSwitch-track {
+  background: var(--bg-tertiary);
+  border-radius: 19px;
+  opacity: 1;
+}
+
+/* Educational Checkbox */
+.MuiCheckbox-root {
+  color: var(--text-secondary);
+}
+
+.MuiCheckbox-root.Mui-checked {
+  color: var(--primary-1);
+}
+
+/* Educational Radio */
+.MuiRadio-root {
+  color: var(--text-secondary);
+}
+
+.MuiRadio-root.Mui-checked {
+  color: var(--primary-1);
+}
+
+/* Educational Menu */
+.MuiMenu-paper {
+  border-radius: 12px;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-color);
+  margin-top: 8px;
+}
+
+.MuiMenuItem-root {
+  font-family: 'Inter', sans-serif;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin: 4px 8px;
+  transition: all 0.2s ease;
+}
+
+.MuiMenuItem-root:hover {
+  background: var(--primary-lighter);
+}
+
+/* Educational Snackbar */
+.MuiSnackbar-root {
+  bottom: 24px;
+}
+
+.MuiSnackbarContent-root {
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+
+/* Educational Table */
+.MuiTable-root {
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiTableHead-root {
+  background: var(--bg-secondary);
+}
+
+.MuiTableCell-root {
+  border-bottom: 1px solid var(--border-color);
+  font-family: 'Inter', sans-serif;
+}
+
+.MuiTableCell-head {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'Poppins', sans-serif;
+}
+
+.MuiTableRow-root:hover {
+  background: var(--primary-lighter);
+}
+
+/* Educational Form Control */
+.MuiFormControl-root {
+  margin-bottom: 20px;
+}
+
+.MuiFormLabel-root {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.MuiFormHelperText-root {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+/* Educational Link */
+a {
+  color: var(--primary-1);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-bottom: 2px solid transparent;
+}
+
+a:hover {
+  color: var(--primary-2);
+  border-bottom-color: var(--primary-1);
+}
+
+/* Educational Image */
+img {
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Educational Code Block */
+code {
+  font-family: 'Courier New', monospace;
+  background: var(--bg-secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--primary-2);
+}
+
+pre {
+  background: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  font-family: 'Courier New', monospace;
+}
+
+/* Educational Quote */
+blockquote {
+  border-left: 4px solid var(--primary-1);
+  padding-left: 20px;
+  margin: 24px 0;
+  font-style: italic;
+  color: var(--text-secondary);
+  background: var(--primary-lighter);
+  padding: 16px 20px;
+  border-radius: 8px;
+}
+
+/* Educational HR */
+hr {
+  border: none;
+  border-top: 2px solid var(--border-color);
+  margin: 32px 0;
+}
+
+/* Educational Print Styles */
+@media print {
+  .MuiAppBar-root,
+  .MuiButton-root,
+  .MuiFab-root {
+    display: none !important;
+  }
+  
+  .MuiPaper-root {
+    box-shadow: none !important;
+    border: 1px solid var(--border-color) !important;
+  }
 }

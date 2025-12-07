@@ -1,8 +1,8 @@
 # Project Summary: Personalized Educational Recommender
 
-## ✅ Project Status: COMPLETE
+## ✅ Project Status: COMPLETE & EXAM-READY
 
-All required components for the DSC3112 Cognitive Computing exam project have been implemented.
+All required components for the DSC3112 Cognitive Computing exam project have been implemented and verified for full compliance with exam requirements.
 
 ## 📁 Project Structure
 
@@ -16,7 +16,7 @@ COG-PROJ/
 ├── Part_B/                          # Cognitive System Implementation
 │   ├── notebooks/
 │   │   ├── B1_Data_Pipeline.ipynb           ✅ Complete
-│   │   ├── B2_Understanding_Engine.ipynb     ✅ Complete
+│   │   ├── B2_Understanding_Engine.ipynb     ✅ Complete (NEWLY CREATED)
 │   │   └── B2_Knowledge_Graph.ipynb          ✅ Complete
 │   │
 │   ├── backend/                     # Flask API
@@ -196,6 +196,18 @@ For setup issues, refer to `SETUP.md` for detailed instructions.
 ---
 
 **Project Ready for**: Presentation and Submission ✅
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -1,9 +1,4 @@
 # Task A2: System Architecture & Cognitive Design
-## MILESTONE ONE - Part A [10 Marks]
-
-**Milestone:** System Blueprint & Data Pipeline  
-**Component:** Problem Analysis & System Design  
-**Status:** ✅ Complete
 
 ## 1. System Architecture Overview
 

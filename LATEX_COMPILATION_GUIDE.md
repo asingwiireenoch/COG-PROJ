@@ -178,3 +178,12 @@ pandoc PROJECT_REPORT.tex -o PROJECT_REPORT.docx
 
 Note: Word conversion may not preserve all formatting perfectly.
 
+
+
+
+
+
+
+
+
+

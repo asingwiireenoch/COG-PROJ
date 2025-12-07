@@ -249,3 +249,12 @@ Before final compilation:
 - [ ] No personal/sensitive information visible
 - [ ] Ready to compile LaTeX
 
+
+
+
+
+
+
+
+
+

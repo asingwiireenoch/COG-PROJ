@@ -1,33 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import {
-  Container,
-  Typography,
   Box,
-  Paper,
-  TextField,
-  Button,
-  CircularProgress,
-  Alert,
-  Card,
-  CardContent,
-  CardActions,
-  Chip,
-  Stepper,
-  Step,
-  StepLabel,
-  Grid,
+  Container,
   AppBar,
   Toolbar,
+  Typography,
+  Button,
+  TextField,
+  Paper,
+  Alert,
+  Chip,
   Avatar,
-  LinearProgress,
-  Fade,
-  Zoom,
   IconButton,
   Tooltip,
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  Card,
+  CardContent,
+  CardActions,
+  Grid,
+  Stepper,
+  Step,
+  StepLabel,
+  LinearProgress,
+  CircularProgress,
+  Fade,
+  Zoom
 } from '@mui/material';
 import {
   Send,
@@ -35,472 +36,186 @@ import {
   LocalLibrary,
   TrendingUp,
   MenuBook,
+  AutoAwesome,
   Lightbulb,
   Explore,
+  Insights,
+  Logout,
+  AccountCircle,
   Star,
-  CheckCircle,
-  Launch,
-  AutoAwesome,
   ThumbUp,
   ThumbDown,
-  Insights
-} from '@mui/icons-material';
-import { AccountCircle, Logout } from '@mui/icons-material';
-import axios from 'axios';
-import './App.css';
-// allow axios requests to include cookies (refresh token is in HttpOnly cookie)
-axios.defaults.withCredentials = true;
+  CheckCircle,
+  Launch,
+  PlayCircle,
+  Article,
+  VideoLibrary,
+  Book,
+  Description,
+  Link as LinkIcon,
+} from "@mui/icons-material";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import "./App.css";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+// -------------------- CONFIG --------------------
+const API_BASE_URL = "http://localhost:5000"; // Change if needed
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: "#2563eb",
+      light: "#3b82f6",
+      dark: "#1e40af",
+      contrastText: "#ffffff"
+    },
+    secondary: {
+      main: "#10b981",
+      light: "#34d399",
+      dark: "#059669",
+      contrastText: "#ffffff"
+    },
+    background: {
+      default: "#f8fafc",
+      paper: "#ffffff"
+    },
+    text: {
+      primary: "#0f172a",
+      secondary: "#475569"
+    }
+  },
+  typography: {
+    fontFamily: "'Inter', 'Poppins', system-ui, sans-serif",
+    h1: {
+      fontFamily: "'Merriweather', serif",
+      fontWeight: 700,
+      letterSpacing: "-0.02em"
+    },
+    h2: {
+      fontFamily: "'Merriweather', serif",
+      fontWeight: 700,
+      letterSpacing: "-0.02em"
+    },
+    h3: {
+      fontFamily: "'Poppins', sans-serif",
+      fontWeight: 600
+    },
+    button: {
+      fontFamily: "'Poppins', sans-serif",
+      fontWeight: 600,
+      textTransform: "none"
+    }
+  },
+  shape: {
+    borderRadius: 12
+  }
+});
 
+// -------------------- MAIN APP --------------------
 function App() {
-  const [query, setQuery] = useState('');
+  // Simple authentication state (optional - can be disabled)
+  const [showLogin, setShowLogin] = useState(false);
+  const [username, setUsername] = useState(localStorage.getItem('username') || '');
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+
+  // Backend connection state
+  const [backendConnected, setBackendConnected] = useState(true);
+
+  // Main UI state
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  // Authentication state
-  const [authToken, setAuthToken] = useState(localStorage.getItem('elimu_token') || null);
-  const [currentUser, setCurrentUser] = useState(localStorage.getItem('elimu_user') || null);
-  const [authDialogOpen, setAuthDialogOpen] = useState(false);
-  const [authMode, setAuthMode] = useState('login'); // or 'register'
-  const [authForm, setAuthForm] = useState({ username: '', password: '' });
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState(null);
-  const [backendConnected, setBackendConnected] = useState(true);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [profileData, setProfileData] = useState(null);
-  // Admin quizzes management
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [adminQuizzes, setAdminQuizzes] = useState([]);
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [adminForm, setAdminForm] = useState({ id: '', title: '', description: '', questions: [] });
-  const [adminError, setAdminError] = useState(null);
   const [understanding, setUnderstanding] = useState(null);
+  const [learningPath, setLearningPath] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
   const [directAnswers, setDirectAnswers] = useState(null);
-  // Quiz runner state
+
+  // Quiz state
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizData, setQuizData] = useState(null);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizScore, setQuizScore] = useState(null);
 
-  const handleQuery = async () => {
-    if (!query.trim()) {
-      setError('Please enter a learning query');
-      return;
-    }
+  // Admin & others
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [learningInsights, setLearningInsights] = useState(null);
 
+  // Simple login handler (optional - system works without login)
+  const handleSimpleLogin = async () => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
+        username: loginForm.username,
+        password: loginForm.password
+      }, { withCredentials: true });
+
+      if (response.data.access_token) {
+        localStorage.setItem('access_token', response.data.access_token);
+        localStorage.setItem('username', loginForm.username);
+        setUsername(loginForm.username);
+        setShowLogin(false);
+        setLoginForm({ username: '', password: '' });
+      }
+    } catch (err) {
+      alert(err.response?.data?.error || 'Login failed');
+    }
+  };
+
+  // Simple logout
+  const handleSimpleLogout = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('username');
+    setUsername('');
+  };
+
+  const handleQuery = async () => {
+    if (!query.trim()) return;
     setLoading(true);
     setError(null);
     setUnderstanding(null);
-    setRecommendations(null);
     setLearningPath(null);
+    setRecommendations(null);
     setDirectAnswers(null);
 
     try {
-      // Step 1: Process query through understanding engine
-      const understandingResponse = await axios.post(`${API_BASE_URL}/api/query`, {
-        query: query
-      });
+      // Get understanding and recommendations
+      const res = await axios.post(`${API_BASE_URL}/api/query`, { query });
+      setUnderstanding(res.data);
 
-      setUnderstanding(understandingResponse.data);
+      // Get comprehensive answers with videos, courses, articles, papers, and references
+      const answerRes = await axios.post(`${API_BASE_URL}/api/answer`, { query });
+      setDirectAnswers(answerRes.data);
 
-      // Step 2: Get direct answers with key words
-      try {
-        const answerResponse = await axios.post(`${API_BASE_URL}/api/answer`, {
-          query: query
+      // Get recommendations
+      if (res.data.embedding) {
+        const recRes = await axios.post(`${API_BASE_URL}/api/recommend`, {
+          query: query,
+          embedding: res.data.embedding,
+          concepts: res.data.concepts || [],
+          requires_local_context: res.data.requires_local_context || false,
+          learning_level: res.data.learning_level || 'intermediate'
         });
-        setDirectAnswers(answerResponse.data);
-      } catch (answerErr) {
-        console.warn('Could not fetch direct answers:', answerErr);
+        setRecommendations(recRes.data.recommendations);
+        setLearningPath(recRes.data.learning_path);
       }
-
-      // Step 3: Get recommendations
-      const recommendResponse = await axios.post(`${API_BASE_URL}/api/recommend`, {
-        query: query,
-        embedding: understandingResponse.data.embedding,
-        concepts: understandingResponse.data.concepts,
-        requires_local_context: understandingResponse.data.requires_local_context,
-        learning_level: understandingResponse.data.learning_level
-      });
-
-      setRecommendations(recommendResponse.data.recommendations);
-      setLearningPath(recommendResponse.data.learning_path);
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'An error occurred');
-      console.error('Error:', err);
+      setError(err.response?.data?.error || "Failed to process query");
     } finally {
       setLoading(false);
     }
   };
 
-  // Small helper to create an inline SVG thumbnail as a data URI
-  const svgThumbnail = (rec) => {
-    const type = (rec?.type || '').toLowerCase();
-    // choose accent color by type (green-focused palette)
-    let color1 = '#bbf7d0'; // light green
-    let color2 = '#10b981'; // primary green
-    let symbol = 'R';
-    if (type.includes('quiz')) { symbol = 'Q'; }
-    else if (type.includes('article') || type.includes('paper')) { symbol = 'A'; }
-    else if (type.includes('video')) { symbol = 'V'; }
-
-    const title = (rec?.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-    const svg = `
-      <svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'>
-        <defs>
-          <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
-            <stop offset='0' stop-color='${color1}' stop-opacity='0.95'/>
-            <stop offset='1' stop-color='${color2}' stop-opacity='0.95'/>
-          </linearGradient>
-        </defs>
-        <rect width='100%' height='100%' rx='14' fill='url(#g)' />
-        <circle cx='48' cy='48' r='36' fill='rgba(255,255,255,0.95)' />
-        <text x='40' y='62' font-family='Inter, Arial, sans-serif' font-size='42' fill='${color2}' font-weight='700'>${symbol}</text>
-        <text x='120' y='64' font-family='Inter, Arial, sans-serif' font-size='28' fill='rgba(255,255,255,0.95)'>${title.substring(0, 60)}</text>
-      </svg>`;
-
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !loading) {
-      e.preventDefault();
-      handleQuery();
-    }
-  };
-
-  // Check backend health on mount and periodically
-  React.useEffect(() => {
-    const checkHealth = async () => {
-      try {
-        const response = await axios.get(`${API_BASE_URL}/api/health`, { timeout: 5000 });
-        if (response.status === 200) {
-          setBackendConnected(true);
-        }
-      } catch (err) {
-        setBackendConnected(false);
-        console.warn('Backend health check failed:', err.message);
-      }
-    };
-
-    checkHealth();
-    const interval = setInterval(checkHealth, 30000); // Check every 30 seconds
-    return () => clearInterval(interval);
-  }, []);
-
-  // Keep axios Authorization header in sync with token
-  React.useEffect(() => {
-    if (authToken) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  }, [authToken]);
-
-  // Intercept errors and handle network/auth issues
-  React.useEffect(() => {
-    let isRefreshing = false;
-    let refreshPromise = null;
-
-    const resInterceptor = axios.interceptors.response.use(
-      (r) => r,
-      async (err) => {
-        const status = err?.response?.status;
-        const originalConfig = err.config;
-        const isNetworkError = !err.response && err.code === 'ERR_NETWORK';
-
-        // Handle network errors
-        if (isNetworkError) {
-          setBackendConnected(false);
-          const errorMessage = `Cannot connect to server. Please ensure the backend is running on ${API_BASE_URL}`;
-          if (originalConfig.url?.includes('/api/auth')) {
-            setAuthError(errorMessage);
-          } else {
-            setError(errorMessage);
-          }
-          return Promise.reject(err);
-        }
-
-        // Handle 401 - token expired or invalid
-        if (status === 401) {
-          // Skip refresh if this is already a refresh request
-          if (originalConfig.url?.includes('/api/auth/refresh')) {
-            setAuthToken(null);
-            setCurrentUser(null);
-            localStorage.removeItem('elimu_token');
-            localStorage.removeItem('elimu_user');
-            setAuthError('Session expired — please sign in again');
-            setAuthMode('login');
-            setAuthDialogOpen(true);
-            return Promise.reject(err);
-          }
-
-          // Attempt to refresh token
-          if (!isRefreshing) {
-            isRefreshing = true;
-            refreshPromise = axios.post(`${API_BASE_URL}/api/auth/refresh`, {}, { timeout: 5000 })
-              .then(r => r.data.token)
-              .catch(e => {
-                console.warn('Token refresh failed:', e);
-                return null;
-              })
-              .finally(() => { isRefreshing = false; });
-          }
-
-          const newToken = await refreshPromise;
-          if (newToken) {
-            // Success — update auth and retry request
-            setAuthToken(newToken);
-            localStorage.setItem('elimu_token', newToken);
-            axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-
-            // Retry original request
-            originalConfig.headers = originalConfig.headers || {};
-            originalConfig.headers['Authorization'] = `Bearer ${newToken}`;
-            return axios(originalConfig);
-          }
-
-          // Refresh failed — clear and prompt login
-          setAuthToken(null);
-          setCurrentUser(null);
-          localStorage.removeItem('elimu_token');
-          localStorage.removeItem('elimu_user');
-          setAuthError('Session expired — please sign in again');
-          setAuthMode('login');
-          setAuthDialogOpen(true);
-        }
-
-        return Promise.reject(err);
-      }
-    );
-
-    return () => axios.interceptors.response.eject(resInterceptor);
-  }, []);
-
-  // Show auth dialog when not authenticated; close it when authToken appears
-  React.useEffect(() => {
-    if (!authToken) setAuthDialogOpen(true);
-    else setAuthDialogOpen(false);
-  }, [authToken]);
-
-  const openAuth = (mode = 'login') => {
-    setAuthMode(mode);
-    setAuthDialogOpen(true);
-    setAuthError(null);
-  };
-
-  const closeAuth = () => {
-    setAuthDialogOpen(false);
-    setAuthForm({ username: '', password: '' });
-    setAuthError(null);
-  };
-
-  // Password validation
-  const validatePassword = (password) => {
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters long';
-    }
-    if (password.length > 128) {
-      return 'Password must be less than 128 characters';
-    }
-    return null;
-  };
-
-  // Username validation
-  const validateUsername = (username) => {
-    if (username.length < 3) {
-      return 'Username must be at least 3 characters long';
-    }
-    if (username.length > 50) {
-      return 'Username must be less than 50 characters';
-    }
-    if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
-      return 'Username can only contain letters, numbers, underscores, and hyphens';
-    }
-    return null;
-  };
-
-  const handleAuthSubmit = async () => {
-    setAuthLoading(true);
-    setAuthError(null);
-
-    // Validate inputs
-    const usernameError = validateUsername(authForm.username);
-    if (usernameError) {
-      setAuthError(usernameError);
-      setAuthLoading(false);
-      return;
-    }
-
-    const passwordError = validatePassword(authForm.password);
-    if (passwordError) {
-      setAuthError(passwordError);
-      setAuthLoading(false);
-      return;
-    }
-
-    // Check backend connection
-    if (!backendConnected) {
-      setAuthError(`Cannot connect to server. Please ensure the backend is running on ${API_BASE_URL}`);
-      setAuthLoading(false);
-      return;
-    }
-
-    try {
-      if (authMode === 'register') {
-        const registerRes = await axios.post(
-          `${API_BASE_URL}/api/auth/register`,
-          {
-            username: authForm.username.trim(),
-            password: authForm.password
-          },
-          { timeout: 10000 }
-        );
-
-        if (registerRes.status !== 201) {
-          throw new Error('Registration failed');
-        }
-        // After register, proceed to login automatically
-      }
-
-      const res = await axios.post(
-        `${API_BASE_URL}/api/auth/login`,
-        {
-          username: authForm.username.trim(),
-          password: authForm.password
-        },
-        { timeout: 10000 }
-      );
-
-      if (res.data.token && res.data.username) {
-        const token = res.data.token;
-        const user = res.data.username;
-
-        setAuthToken(token);
-        setCurrentUser(user);
-        localStorage.setItem('elimu_token', token);
-        localStorage.setItem('elimu_user', user);
-        setBackendConnected(true);
-
-        closeAuth();
-      } else {
-        throw new Error('Invalid response from server');
-      }
-    } catch (err) {
-      if (err.code === 'ERR_NETWORK' || !err.response) {
-        setBackendConnected(false);
-        setAuthError(`Network error: Cannot connect to server at ${API_BASE_URL}. Please ensure the backend is running.`);
-      } else if (err.response?.status === 401) {
-        setAuthError('Invalid username or password. Please try again.');
-      } else if (err.response?.status === 400) {
-        setAuthError(err.response?.data?.error || 'Invalid input. Please check your credentials.');
-      } else if (err.response?.status === 409) {
-        setAuthError('Username already exists. Please choose a different username.');
-      } else {
-        setAuthError(err.response?.data?.error || err.message || 'Authentication failed. Please try again.');
-      }
-      console.error('Auth error:', err);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleLogout = () => {
-    try { axios.post(`${API_BASE_URL}/api/auth/logout`); } catch (e) { /* ignore */ }
-    setAuthToken(null);
-    setCurrentUser(null);
-    localStorage.removeItem('elimu_token');
-    localStorage.removeItem('elimu_user');
-  };
-
-    try {
-      setProfileOpen(true);
-      const res = await axios.get(`${API_BASE_URL}/api/me`);
-      setProfileData(res.data.profile || { username: res.data.username });
-    } catch (err) {
-      console.error('Could not fetch profile', err);
-      setProfileData(null);
-    }
-  };
-
-  const openAdmin = async () => {
-    setAdminOpen(true);
-    await fetchAdminQuizzes();
-  };
-
-  const fetchAdminQuizzes = async () => {
-    setAdminLoading(true);
-    try {
-      const res = await axios.get(`${API_BASE_URL}/api/quizzes`);
-      setAdminQuizzes(res.data || []);
-    } catch (err) {
-      console.error('Could not load quizzes', err);
-      setAdminError('Could not load quizzes');
-    } finally {
-      setAdminLoading(false);
-    }
-  };
-
-  const createQuizAdmin = async () => {
-    try {
-      setAdminError(null);
-      const payload = { ...adminForm };
-      // if id exists, call update instead
-      const exists = adminQuizzes.find(q => q.id === payload.id);
-      if (exists) {
-        await updateQuizAdmin(payload.id, payload);
-        await fetchAdminQuizzes();
-        setAdminForm({ id: '', title: '', description: '', questions: [] });
-        return;
-      }
-
-      const res = await axios.post(`${API_BASE_URL}/api/quizzes`, payload);
-      if (res.status === 201) {
-        await fetchAdminQuizzes();
-        setAdminForm({ id: '', title: '', description: '', questions: [] });
-      }
-    } catch (err) {
-      setAdminError(err.response?.data?.error || err.message || 'Could not create quiz');
-    }
-  };
-
-  const updateQuizAdmin = async (id, data) => {
-    try {
-      await axios.put(`${API_BASE_URL}/api/quizzes/${encodeURIComponent(id)}`, data);
-      await fetchAdminQuizzes();
-    } catch (err) {
-      setAdminError(err.response?.data?.error || err.message || 'Could not update quiz');
-    }
-  };
-
-  const deleteQuizAdmin = async (id) => {
-    try {
-      await axios.delete(`${API_BASE_URL}/api/quizzes/${encodeURIComponent(id)}`);
-      await fetchAdminQuizzes();
-    } catch (err) {
-      setAdminError(err.response?.data?.error || err.message || 'Could not delete quiz');
-    }
-  };
-
   const openQuiz = async (rec) => {
-    // rec may include id or url; try to fetch from backend first by id
-    const id = rec?.id;
     try {
       let qdata = null;
-      if (id) {
-        const res = await axios.get(`${API_BASE_URL}/api/quizzes/${id}`);
+      if (rec.id) {
+        const res = await axios.get(`${API_BASE_URL}/api/quizzes/${rec.id}`);
         qdata = res.data;
-      }
-
-      if (!qdata && rec?.quiz) {
+      } else if (rec.quiz) {
         qdata = rec.quiz;
       }
 
-      if (!qdata) {
-        // fallback: open external url
-        if (rec?.url) window.open(rec.url, '_blank', 'noopener');
+      if (!qdata && rec.url) {
+        window.open(rec.url, "_blank", "noopener");
         return;
       }
 
@@ -510,8 +225,7 @@ function App() {
       setQuizScore(null);
       setQuizOpen(true);
     } catch (err) {
-      console.error('Could not load quiz', err);
-      if (rec?.url) window.open(rec.url, '_blank', 'noopener');
+      console.error(err);
     }
   };
 
@@ -524,1189 +238,670 @@ function App() {
   };
 
   const selectAnswer = (questionId, choiceIndex) => {
-    setQuizAnswers(prev => ({ ...prev, [questionId]: choiceIndex }));
+    setQuizAnswers((prev) => ({ ...prev, [questionId]: choiceIndex }));
   };
 
-  const submitQuiz = () => {
+  const submitQuiz = async () => {
     if (!quizData) return;
-    let correct = 0;
-    for (const q of quizData.questions || []) {
-      if (quizAnswers[q.id] === q.answer_index) correct += 1;
-    }
-    setQuizScore({ correct, total: (quizData.questions || []).length });
-  };
 
-  // Gate: disallow main interactions unless user is authenticated
-  const isAuthenticated = !!authToken;
+    const answers = {};
+    for (const q of quizData.questions || []) {
+      const userChoice = quizAnswers[q.id];
+      const options = q.options || q.choices || [];
+      answers[q.id] = options[userChoice] || userChoice;
+    }
+
+    try {
+      const res = await axios.post(`${API_BASE_URL}/api/quizzes/${quizData.id}/submit`, { answers });
+      setQuizScore(res.data);
+    } catch (err) {
+      setQuizScore({ error: "Failed to submit quiz" });
+    }
+  };
 
   const exampleQueries = [
     "Explain the basics of quantum computing and show me how it could be relevant for solving problems in Uganda",
     "Recommend resources for learning machine learning",
     "What is blockchain and how can it be used in supply chain management?",
-    "Help me understand artificial intelligence with local applications"
+    "Help me understand artificial intelligence with local applications",
   ];
 
-  const submitFeedback = async (recommendationId, rating, rec) => {
-    if (!authToken) {
-      // Ask user to authenticate first
-      openAuth('login');
-      return;
-    }
-    try {
-      await axios.post(`${API_BASE_URL}/api/feedback`, {
-        recommendation_id: recommendationId,
-        rating: rating,
-        completed: false,
-        concepts: understanding?.concepts || [],
-        intent: understanding?.intent || '',
-        learning_level: understanding?.learning_level || 'intermediate'
-      });
-
-      setFeedbackSubmitted({ ...feedbackSubmitted, [recommendationId]: rating });
-    } catch (err) {
-      console.error('Error submitting feedback:', err);
-    }
-  };
-
-  const fetchLearningInsights = async () => {
-    try {
-      const response = await axios.get(`${API_BASE_URL}/api/learning/insights`);
-      setLearningInsights(response.data);
-    } catch (err) {
-      console.error('Error fetching insights:', err);
-    }
-  };
-
-  const enrichDataFromOpenSources = async () => {
-    if (!isAuthenticated) {
-      openAuth('login');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await axios.post(`${API_BASE_URL}/api/data/enrich`, {
-        topics: []
-      });
-      alert(`✅ Success! Enriched dataset with ${response.data.new_resources} new resources from open sources.\nTotal resources: ${response.data.total_resources}`);
-    } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Error enriching data');
-      console.error('Error enriching data:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Derived recommendation subsets for quizzes and articles
-  const quizzes = recommendations
-    ? recommendations.filter(r => (r.type || '').toLowerCase().includes('quiz'))
-    : [];
-
-  const articles = recommendations
-    ? recommendations.filter(r => {
-      const t = (r.type || '').toLowerCase();
-      return t.includes('article') || t.includes('paper') || (r.url && r.url.toLowerCase().endsWith('.pdf'));
-    })
-    : [];
-
+  // -------------------- RENDER --------------------
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', position: 'relative' }}>
-      {/* Header */}
-      <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'primary.main', background: 'linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%)' }}>
-        <Toolbar>
-          <School sx={{ fontSize: 32, mr: 2 }} />
-          <Typography variant="h5" component="div" sx={{ flexGrow: 1, fontWeight: 'bold' }}>
-            Elimu Hub
-          </Typography>
-          {!backendConnected && (
-            <Tooltip title="Backend server is not connected. Some features may not work.">
+    <ThemeProvider theme={theme}>
+      <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+        {/* Header */}
+        <AppBar position="sticky" elevation={0} sx={{ bgcolor: "primary.main" }}>
+          <Toolbar>
+            <School sx={{ fontSize: 32, mr: 2 }} />
+            <Typography variant="h5" sx={{ flexGrow: 1, fontWeight: "bold" }}>
+              Elimu Hub
+            </Typography>
+
+            {username && (
               <Chip
-                label="Offline"
-                size="small"
-                color="error"
-                sx={{ mr: 1, bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
+                icon={<AccountCircle />}
+                label={username}
+                sx={{ mr: 2, bgcolor: "rgba(255, 255, 255, 0.2)", color: "white" }}
               />
-            </Tooltip>
-          )}
-          <Tooltip title="View Learning Insights">
-            <IconButton
-              color="inherit"
-              onClick={fetchLearningInsights}
-              sx={{ ml: 1 }}
-            >
-              <Insights />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Enrich Data from Open Sources">
-            <IconButton
-              color="inherit"
-              onClick={enrichDataFromOpenSources}
-              sx={{ ml: 1 }}
-              disabled={loading}
-            >
-              <Explore />
-            </IconButton>
-          </Tooltip>
-          {/* Auth controls */}
-          {currentUser ? (
-            <Box sx={{ display: 'flex', alignItems: 'center', ml: 2, gap: 1 }}>
-              <IconButton color="inherit" onClick={openProfile} sx={{ p: 0 }}>
-                <Avatar sx={{ bgcolor: 'secondary.main', width: 36, height: 36 }}>{currentUser[0]?.toUpperCase()}</Avatar>
-              </IconButton>
-              <Typography variant="body2" sx={{ ml: 0.5, cursor: 'pointer' }} onClick={openProfile}>{currentUser}</Typography>
-              <Tooltip title="Admin Panel">
-                <IconButton color="inherit" onClick={openAdmin} sx={{ ml: 1 }} aria-label="admin" data-cy="open-admin">
-                  <MenuBook />
+            )}
+
+            {username ? (
+              <>
+                <Chip
+                  icon={<AccountCircle />}
+                  label={username}
+                  sx={{ mr: 2, bgcolor: "rgba(255, 255, 255, 0.2)", color: "white" }}
+                />
+                <Tooltip title="Logout">
+                  <IconButton color="inherit" onClick={handleSimpleLogout}>
+                    <Logout />
+                  </IconButton>
+                </Tooltip>
+              </>
+            ) : (
+              <Tooltip title="Login (Optional)">
+                <IconButton color="inherit" onClick={() => setShowLogin(true)}>
+                  <AccountCircle />
                 </IconButton>
               </Tooltip>
-              <Tooltip title="Log out">
-                <IconButton color="inherit" onClick={handleLogout} sx={{ ml: 1 }}>
-                  <Logout />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          ) : (
-            <Button color="inherit" onClick={() => openAuth('login')} sx={{ ml: 2 }}>
-              Login
-            </Button>
-          )}
-        </Toolbar>
-      </AppBar>
+            )}
 
-      {/* Hero Section */}
-      <Box sx={{
-        background: 'linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%)',
-        color: 'white',
-        py: 8,
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        <Container maxWidth="lg">
-          <Fade in timeout={1000}>
-            <Box sx={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
-              <AutoAwesome sx={{ fontSize: 60, mb: 2, opacity: 0.95 }} />
-              <Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: '800', mb: 2 }}>
-                Empowering Minds, Transforming Communities
-              </Typography>
-              <Typography variant="h6" sx={{ mb: 4, opacity: 0.95, maxWidth: '820px', mx: 'auto', lineHeight: 1.4 }}>
-                Empowering individual learners with personalized AI-driven education while building stronger,
-                more knowledgeable communities across Africa through locally relevant, intelligent learning paths.
-              </Typography>
+            {!backendConnected && (
+              <Chip label="Offline" color="error" size="small" sx={{ mr: 2 }} />
+            )}
+          </Toolbar>
+        </AppBar>
 
-              {/* Decorative hero accents (controlled by CSS) */}
-              <Box className="hero-decor" aria-hidden="true" />
-            </Box>
-          </Fade>
-        </Container>
-      </Box>
-
-      {/* Authentication gate overlay — shown when the user is not authenticated */}
-      {!isAuthenticated && (
-        <Box sx={{ position: 'fixed', inset: 0, zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'rgba(2,6,23,0.6)' }}>
-          <Paper elevation={12} sx={{ width: 'min(980px, 92%)', p: 4, borderRadius: 3, textAlign: 'center' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>
-              Welcome to Elimu Hub — Sign in to continue
-            </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3 }}>
-              Create an account or sign in to get personalized learning paths, secure feedback, and save progress.
-            </Typography>
-
-            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mb: 2 }}>
-              <Button variant="contained" size="large" onClick={() => openAuth('login')} startIcon={<AccountCircle />}>Sign in</Button>
-              <Button variant="outlined" size="large" onClick={() => openAuth('register')}>Create account</Button>
-            </Box>
-
-            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-              By signing up, you accept our terms and allow the system to store your learning preferences securely.
-            </Typography>
-          </Paper>
-        </Box>
-      )}
-
-      {/* Main Content */}
-      <Container maxWidth="lg" sx={{ py: 5 }}>
-        {/* Search Section */}
-        <Paper
-          elevation={4}
+        {/* Hero */}
+        <Box
           sx={{
-            p: 4,
-            mb: 4,
-            borderRadius: 3,
-            background: 'linear-gradient(to bottom, #ffffff 0%, #f8f9ff 100%)',
-            border: '1px solid rgba(16, 185, 129, 0.08)'
+            background: "linear-gradient(135deg, #2563eb 0%, #1e40af 50%, #1e3a8a 100%)",
+            color: "white",
+            py: { xs: 8, md: 12 },
+            textAlign: "center",
+            position: "relative",
+            overflow: "hidden"
           }}
         >
-          <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 3 }}>
+          {/* Decorative Background Elements */}
+          <Box
+            sx={{
+              position: "absolute",
+              top: "-20%",
+              right: "-10%",
+              width: "600px",
+              height: "600px",
+              background: "radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)",
+              borderRadius: "50%",
+              filter: "blur(60px)",
+              zIndex: 0
+            }}
+          />
+          <Box
+            sx={{
+              position: "absolute",
+              bottom: "-15%",
+              left: "-5%",
+              width: "500px",
+              height: "500px",
+              background: "radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%)",
+              borderRadius: "50%",
+              filter: "blur(50px)",
+              zIndex: 0
+            }}
+          />
+
+          <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
+            <School sx={{ fontSize: { xs: 48, md: 64 }, mb: 3, opacity: 0.95 }} />
+            <Typography
+              variant="h2"
+              gutterBottom
+              fontWeight="bold"
+              sx={{
+                fontSize: { xs: "2rem", md: "3rem" },
+                mb: 2,
+                textShadow: "0 4px 12px rgba(0, 0, 0, 0.2)"
+              }}
+            >
+              Empowering Minds, Transforming Communities
+            </Typography>
+            <Typography
+              variant="h5"
+              sx={{
+                fontSize: { xs: "1rem", md: "1.25rem" },
+                opacity: 0.95,
+                maxWidth: "800px",
+                mx: "auto",
+                lineHeight: 1.6,
+                fontWeight: 400
+              }}
+            >
+              Discover Your Learning Path: Connect Knowledge to Real-World Impact in Uganda
+            </Typography>
+            <Box sx={{ mt: 4, display: "flex", gap: 2, justifyContent: "center", flexWrap: "wrap" }}>
+              <Chip
+                label="Personalized Learning"
+                sx={{ bgcolor: "rgba(255, 255, 255, 0.2)", color: "white", fontWeight: 600 }}
+              />
+              <Chip
+                label="Local Context"
+                sx={{ bgcolor: "rgba(255, 255, 255, 0.2)", color: "white", fontWeight: 600 }}
+              />
+              <Chip
+                label="Expert Resources"
+                sx={{ bgcolor: "rgba(255, 255, 255, 0.2)", color: "white", fontWeight: 600 }}
+              />
+            </Box>
+          </Container>
+        </Box>
+
+
+        {/* Main Content */}
+        <Container maxWidth="lg" sx={{ py: 6 }}>
+          {/* Quantum Quiz Button */}
+          <Box textAlign="center" mb={6}>
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              onClick={async () => {
+                try {
+                  const res = await axios.get(`${API_BASE_URL}/api/quizzes/1`);
+                  setQuizData(res.data);
+                  setQuizOpen(true);
+                } catch (err) {
+                  setError("Could not load quantum quiz");
+                }
+              }}
+            >
+              Take Quantum Computing Quiz
+            </Button>
+          </Box>
+
+          {/* Query Input */}
+          <Paper elevation={3} sx={{ p: 4, borderRadius: 3 }}>
             <TextField
               fullWidth
               multiline
               rows={4}
               label="What would you like to learn today?"
-              placeholder="Ask anything... e.g., 'Explain quantum computing and its applications in Uganda'"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyPress={handleKeyPress}
-              variant="outlined"
+              onKeyPress={(e) => e.key === "Enter" && !e.shiftKey && handleQuery()}
               disabled={loading}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  bgcolor: 'white',
-                  '&:hover': {
-                    '& .MuiOutlinedInput-notchedOutline': {
-                      borderColor: 'var(--primary-1)',
-                    },
-                  },
-                },
-              }}
             />
-            <Button
-              variant="contained"
-              size="large"
-              onClick={handleQuery}
-              disabled={loading || !query.trim()}
-              startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Send />}
-              sx={{
-                minWidth: 140,
-                height: 'fit-content',
-                py: 2,
-                px: 3,
-                background: 'linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-                },
-                boxShadow: '0 4px 15px rgba(16, 185, 129, 0.18)'
-              }}
-            >
-              {loading ? 'Learning...' : 'Explore'}
-            </Button>
-          </Box>
-
-          {loading && (
-            <Box sx={{ mt: 2 }}>
-              <LinearProgress sx={{ borderRadius: 1, height: 6 }} />
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>
-                Analyzing your query and finding the best learning resources...
-              </Typography>
-            </Box>
-          )}
-
-          {/* Example Queries */}
-          {!loading && !understanding && (
-            <Box sx={{ mt: 3 }}>
-              <Typography variant="body2" color="text.secondary" gutterBottom>
-                Try these example queries:
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-                {exampleQueries.map((example, idx) => (
-                  <Chip
-                    key={idx}
-                    label={example}
-                    onClick={() => setQuery(example)}
-                    sx={{
-                      cursor: 'pointer',
-                      '&:hover': { bgcolor: 'primary.light', color: 'white' }
-                    }}
-                    size="small"
-                  />
-                ))}
-              </Box>
-            </Box>
-          )}
-        </Paper>
-
-        {error && (
-          <Alert
-            severity="error"
-            sx={{ mb: 3, borderRadius: 2 }}
-            onClose={() => setError(null)}
-          >
-            {error}
-          </Alert>
-        )}
-
-        {/* Key Words and Direct Answers */}
-        {directAnswers && (
-          <Zoom in timeout={400}>
-            <Paper
-              elevation={3}
-              sx={{
-                p: 4,
-                mb: 3,
-                borderRadius: 3,
-                bgcolor: 'white',
-                border: '2px solid var(--primary-1)'
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                <AutoAwesome sx={{ fontSize: 32, color: 'primary.main', mr: 2 }} />
-                <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
-                  Key Words Identified & Direct Answers
-                </Typography>
-              </Box>
-
-              {/* Key Words */}
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', mb: 2 }}>
-                  Major Words in Your Question:
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {directAnswers.key_words && directAnswers.key_words.map((word, idx) => (
-                    <Chip
-                      key={idx}
-                      label={word}
-                      color="primary"
-                      sx={{ fontWeight: 'bold', fontSize: '0.95rem' }}
-                    />
-                  ))}
-                </Box>
-                {directAnswers.technical_terms && directAnswers.technical_terms.length > 0 && (
-                  <Box sx={{ mt: 2 }}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Technical Terms:
-                    </Typography>
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-                      {directAnswers.technical_terms.map((term, idx) => (
-                        <Chip
-                          key={idx}
-                          label={term}
-                          color="secondary"
-                          variant="outlined"
-                        />
-                      ))}
-                    </Box>
-                  </Box>
-                )}
-              </Box>
-
-              {/* Direct Answers from Sources - Sorted by Relevance */}
-              <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                    Direct Answers from Knowledge Sources:
-                  </Typography>
-                  <Chip
-                    label="Sorted by Relevance"
-                    color="success"
-                    size="small"
-                    icon={<TrendingUp />}
-                  />
-                </Box>
-                <Grid container spacing={2}>
-                  {directAnswers.answers && directAnswers.answers.map((answer, idx) => (
-                    <Grid item xs={12} md={6} key={idx}>
-                      <Card
-                        sx={{
-                          height: '100%',
-                          border: '1px solid #e0e0e0',
-                          '&:hover': {
-                            boxShadow: 4,
-                            borderColor: 'primary.main'
-                          }
-                        }}
-                      >
-                        <CardContent>
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                              <Chip
-                                label={answer.source}
-                                color="success"
-                                sx={{ fontWeight: 'bold' }}
-                              />
-                              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                                Relevance: {(answer.relevance_score * 100).toFixed(0)}%
-                              </Typography>
-                            </Box>
-                            {idx < 2 && (
-                              <Chip
-                                label={idx === 0 ? "Top Match" : "Highly Relevant"}
-                                size="small"
-                                color="primary"
-                              />
-                            )}
-                          </Box>
-                          <Typography variant="h6" component="h3" sx={{ fontWeight: 'bold', mb: 1 }}>
-                            {answer.title}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {answer.summary}
-                          </Typography>
-                          <Button
-                            size="small"
-                            href={answer.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            endIcon={<Launch />}
-                            variant="contained"
-                            color="primary"
-                            fullWidth
-                          >
-                            View Content on {answer.source}
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Box>
-            </Paper>
-          </Zoom>
-        )}
-
-        {/* Understanding Results */}
-        {understanding && (
-          <Zoom in timeout={500}>
-            <Paper
-              elevation={3}
-              sx={{
-                p: 4,
-                mb: 3,
-                borderRadius: 3,
-                bgcolor: 'white'
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                <Lightbulb sx={{ fontSize: 32, color: 'primary.main', mr: 2 }} />
-                <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
-                  Understanding Your Query
-                </Typography>
-              </Box>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Card variant="outlined" sx={{ p: 2, textAlign: 'center', bgcolor: '#f8f9ff' }}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Intent
-                    </Typography>
-                    <Chip
-                      label={understanding.intent}
-                      color="primary"
-                      sx={{ mt: 1, fontWeight: 'bold' }}
-                    />
-                    <Typography variant="caption" display="block" sx={{ mt: 1, color: 'text.secondary' }}>
-                      {(understanding.intent_confidence * 100).toFixed(1)}% confidence
-                    </Typography>
-                  </Card>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <Card variant="outlined" sx={{ p: 2, textAlign: 'center', bgcolor: '#fff5f8' }}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Learning Level
-                    </Typography>
-                    <Chip
-                      label={understanding.learning_level}
-                      color="secondary"
-                      sx={{ mt: 1, fontWeight: 'bold' }}
-                    />
-                  </Card>
-                </Grid>
-                {understanding.concepts.length > 0 && (
-                  <Grid item xs={12} md={6}>
-                    <Card variant="outlined" sx={{ p: 2, bgcolor: '#f0fff4' }}>
-                      <Typography variant="body2" color="text.secondary" gutterBottom>
-                        <MenuBook sx={{ fontSize: 18, verticalAlign: 'middle', mr: 0.5 }} />
-                        Detected Concepts
-                      </Typography>
-                      <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                        {understanding.concepts.map((concept, idx) => (
-                          <Chip
-                            key={idx}
-                            label={concept}
-                            size="small"
-                            sx={{ fontWeight: 500 }}
-                          />
-                        ))}
-                      </Box>
-                    </Card>
-                  </Grid>
-                )}
-                {understanding.requires_local_context && (
-                  <Grid item xs={12}>
-                    <Alert
-                      icon={<LocalLibrary />}
-                      severity="info"
-                      sx={{ borderRadius: 2 }}
-                    >
-                      <strong>Local Context Detected:</strong> We'll prioritize resources with
-                      Ugandan and regional relevance for your learning journey.
-                    </Alert>
-                  </Grid>
-                )}
-              </Grid>
-            </Paper>
-          </Zoom>
-        )}
-
-        {/* Learning Path */}
-        {learningPath && learningPath.length > 0 && (
-          <Zoom in timeout={700}>
-            <Paper
-              elevation={3}
-              sx={{
-                p: 4,
-                mb: 3,
-                borderRadius: 3,
-                bgcolor: 'white'
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-                <TrendingUp sx={{ fontSize: 32, color: 'primary.main', mr: 2 }} />
-                <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
-                  Your Personalized Learning Path
-                </Typography>
-              </Box>
-              <Stepper orientation="vertical" sx={{ mt: 2 }}>
-                {learningPath.map((stage, stageIdx) => (
-                  <Step key={stageIdx} active={true} completed={stageIdx === 0}>
-                    <StepLabel
-                      StepIconComponent={() => (
-                        <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
-                          {stageIdx + 1}
-                        </Avatar>
-                      )}
-                    >
-                      <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                        {stage.stage.charAt(0).toUpperCase() + stage.stage.slice(1)} Stage
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {stage.description}
-                      </Typography>
-                    </StepLabel>
-                    <Box sx={{ ml: 6, mb: 3 }}>
-                      <Grid container spacing={2}>
-                        {stage.items.map((item, itemIdx) => (
-                          <Grid item xs={12} md={6} key={itemIdx}>
-                            <Card
-                              sx={{
-                                height: '100%',
-                                transition: 'transform 0.2s, box-shadow 0.2s',
-                                '&:hover': {
-                                  transform: 'translateY(-4px)',
-                                  boxShadow: 4
-                                }
-                              }}
-                            >
-                              <CardContent>
-                                <Box sx={{ display: 'flex', alignItems: 'start', mb: 2 }}>
-                                  <CheckCircle sx={{ color: 'success.main', mr: 1, mt: 0.5 }} />
-                                  <Typography variant="h6" component="h3" sx={{ fontWeight: 'bold', flex: 1 }}>
-                                    {item.title}
-                                  </Typography>
-                                </Box>
-                                <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
-                                  <Chip
-                                    icon={<MenuBook />}
-                                    label={item.type}
-                                    size="small"
-                                    color="primary"
-                                    variant="outlined"
-                                  />
-                                  <Chip
-                                    label={item.difficulty}
-                                    size="small"
-                                    color="secondary"
-                                  />
-                                  <Chip
-                                    label={item.topic}
-                                    size="small"
-                                    variant="outlined"
-                                  />
-                                  {item.source && (
-                                    <Chip
-                                      label={item.source}
-                                      size="small"
-                                      color="success"
-                                      variant="outlined"
-                                    />
-                                  )}
-                                </Box>
-                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                  {item.description}
-                                </Typography>
-                                {item.local_relevance && (
-                                  <Alert
-                                    severity="info"
-                                    sx={{ mt: 1, mb: 1 }}
-                                    icon={<LocalLibrary />}
-                                  >
-                                    <strong>Local Relevance:</strong> {item.local_relevance}
-                                  </Alert>
-                                )}
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
-                                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    <Star sx={{ fontSize: 16, color: 'warning.main', mr: 0.5 }} />
-                                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                                      Relevance: {item.relevance_score ? (item.relevance_score * 100).toFixed(0) : 'N/A'}%
-                                    </Typography>
-                                  </Box>
-                                  {item.relevance_score && item.relevance_score > 0.7 && (
-                                    <Chip
-                                      label="Highly Relevant"
-                                      size="small"
-                                      color="success"
-                                    />
-                                  )}
-                                </Box>
-                              </CardContent>
-                              <CardActions sx={{ bgcolor: '#f8f9ff', justifyContent: 'space-between' }}>
-                                {item.type && item.type.toLowerCase().includes('quiz') ? (
-                                  <Button size="small" variant="contained" color="primary" sx={{ fontWeight: 'bold' }} onClick={() => openQuiz(item)}>
-                                    Take Quiz
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    size="small"
-                                    href={item.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    endIcon={<Launch />}
-                                    sx={{ fontWeight: 'bold' }}
-                                    variant="contained"
-                                    color="primary"
-                                  >
-                                    Open Link →
-                                  </Button>
-                                )}
-                                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                                  <Tooltip title="Helpful">
-                                    <IconButton
-                                      size="small"
-                                      color={feedbackSubmitted[item.id] === 5 ? 'primary' : 'default'}
-                                      onClick={() => submitFeedback(item.id, 5, item)}
-                                    >
-                                      <ThumbUp fontSize="small" />
-                                    </IconButton>
-                                  </Tooltip>
-                                  <Tooltip title="Not helpful">
-                                    <IconButton
-                                      size="small"
-                                      color={feedbackSubmitted[item.id] === 1 ? 'error' : 'default'}
-                                      onClick={() => submitFeedback(item.id, 1, item)}
-                                    >
-                                      <ThumbDown fontSize="small" />
-                                    </IconButton>
-                                  </Tooltip>
-                                </Box>
-                              </CardActions>
-                            </Card>
-                          </Grid>
-                        ))}
-                      </Grid>
-                    </Box>
-                  </Step>
-                ))}
-              </Stepper>
-            </Paper>
-          </Zoom>
-        )}
-
-        {/* All Recommendations - Sorted by Relevance */}
-        {/* Quiz Recommendations */}
-        {quizzes && quizzes.length > 0 && (
-          <Zoom in timeout={700}>
-            <Paper elevation={2} sx={{ p: 3, mb: 3, borderRadius: 3, bgcolor: 'white' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Lightbulb sx={{ fontSize: 28, color: 'primary.main', mr: 1 }} />
-                <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                  Recommended Quizzes
-                </Typography>
-                <Typography variant="caption" sx={{ ml: 2, color: 'text.secondary' }}>
-                  Assess and reinforce learning related to your question
-                </Typography>
-              </Box>
-              <Grid container spacing={2}>
-                {quizzes.slice(0, 6).map((q, i) => (
-                  <Grid item xs={12} sm={6} md={4} key={`quiz-${i}`}>
-                    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                      <CardContent sx={{ flexGrow: 1, position: 'relative', p: 0 }}>
-                        <Box className="rec-image center" sx={{ mb: 2, backgroundImage: `url(${svgThumbnail(q)})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                        <Box sx={{ p: 2 }}>
-                          <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>{q.title}</Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{q.description}</Typography>
-                          <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
-                            <Chip label={q.difficulty || 'Varied'} size="small" />
-                            <Chip label={`Relevance ${(q.relevance_score * 100).toFixed(0)}%`} size="small" color="success" />
-                          </Box>
-                        </Box>
-                      </CardContent>
-                      <CardActions sx={{ bgcolor: '#f8f9ff', justifyContent: 'space-between' }}>
-                        <Button size="small" variant="contained" color="primary" onClick={() => openQuiz(q)}>
-                          Take Quiz
-                        </Button>
-                        <Box>
-                          <Tooltip title="Helpful">
-                            <IconButton size="small" onClick={() => submitFeedback(q.id, 5, q)}>
-                              <ThumbUp fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Not helpful">
-                            <IconButton size="small" onClick={() => submitFeedback(q.id, 1, q)}>
-                              <ThumbDown fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      </CardActions>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-            </Paper>
-          </Zoom>
-        )}
-
-        {/* Article Recommendations */}
-        {articles && articles.length > 0 && (
-          <Zoom in timeout={800}>
-            <Paper elevation={2} sx={{ p: 3, mb: 3, borderRadius: 3, bgcolor: 'white' }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <MenuBook sx={{ fontSize: 28, color: 'primary.main', mr: 1 }} />
-                <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                  Recommended Articles & Papers
-                </Typography>
-                <Typography variant="caption" sx={{ ml: 2, color: 'text.secondary' }}>
-                  In-depth reads related to your question
-                </Typography>
-              </Box>
-              <Grid container spacing={2}>
-                {articles.slice(0, 6).map((a, i) => (
-                  <Grid item xs={12} sm={6} md={4} key={`article-${i}`}>
-                    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                      <CardContent sx={{ flexGrow: 1, position: 'relative', p: 0 }}>
-                        <Box className="rec-image center" sx={{ mb: 2, backgroundImage: `url(${svgThumbnail(a)})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                        <Box sx={{ p: 2 }}>
-                          <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>{a.title}</Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{a.description}</Typography>
-                          <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
-                            <Chip label={a.source || 'Article'} size="small" />
-                            <Chip label={`Relevance ${(a.relevance_score * 100).toFixed(0)}%`} size="small" color="success" />
-                          </Box>
-                        </Box>
-                      </CardContent>
-                      <CardActions sx={{ bgcolor: '#f8f9ff', justifyContent: 'space-between' }}>
-                        <Button size="small" variant="outlined" href={a.url} target="_blank" rel="noopener noreferrer" endIcon={<Launch />}>
-                          Open Article
-                        </Button>
-                        <Box>
-                          <Tooltip title="Helpful">
-                            <IconButton size="small" onClick={() => submitFeedback(a.id, 5, a)}>
-                              <ThumbUp fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Not helpful">
-                            <IconButton size="small" onClick={() => submitFeedback(a.id, 1, a)}>
-                              <ThumbDown fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      </CardActions>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-            </Paper>
-          </Zoom>
-        )}
-
-        {recommendations && recommendations.length > 0 && (
-          <Zoom in timeout={900}>
-            <Paper
-              elevation={3}
-              sx={{
-                p: 4,
-                borderRadius: 3,
-                bgcolor: 'white'
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <Explore sx={{ fontSize: 32, color: 'primary.main', mr: 2 }} />
-                  <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
-                    All Learning Resources ({recommendations.length})
-                  </Typography>
-                </Box>
-                <Chip
-                  label="Sorted by Relevance"
-                  color="success"
-                  icon={<TrendingUp />}
-                  sx={{ fontWeight: 'bold' }}
-                />
-              </Box>
-              <Grid container spacing={3}>
-                {recommendations.map((rec, idx) => (
-                  <Grid item xs={12} sm={6} md={4} key={idx}>
-                    <Card
-                      sx={{
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        transition: 'transform 0.2s, box-shadow 0.2s',
-                        '&:hover': {
-                          transform: 'translateY(-4px)',
-                          boxShadow: 4
-                        }
-                      }}
-                    >
-                      <CardContent sx={{ flexGrow: 1, position: 'relative', p: 0 }}>
-                        <Box className="rec-image center" sx={{ mb: 2, backgroundImage: `url(${svgThumbnail(rec)})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                        <Box sx={{ p: 2 }}>
-                          <Typography variant="h6" component="h3" sx={{ fontWeight: 'bold', mb: 1 }}>
-                            {rec.title}
-                          </Typography>
-                          <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
-                            <Chip label={rec.type} size="small" color="primary" variant="outlined" />
-                            <Chip label={rec.difficulty} size="small" color="secondary" />
-                            {rec.source && (
-                              <Chip
-                                label={rec.source}
-                                size="small"
-                                color="success"
-                                variant="outlined"
-                              />
-                            )}
-                          </Box>
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {rec.description}
-                          </Typography>
-                          {rec.local_relevance && (
-                            <Alert severity="info" sx={{ mt: 1, mb: 1 }} icon={<LocalLibrary />}>
-                              {rec.local_relevance}
-                            </Alert>
-                          )}
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                              <Star sx={{ fontSize: 16, color: 'warning.main', mr: 0.5 }} />
-                              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                                Relevance: {(rec.relevance_score * 100).toFixed(0)}%
-                              </Typography>
-                            </Box>
-                            {idx < 3 && (
-                              <Chip
-                                label={idx === 0 ? "Most Relevant" : idx === 1 ? "Highly Relevant" : "Very Relevant"}
-                                size="small"
-                                color="success"
-                                sx={{ ml: 1 }}
-                              />
-                            )}
-                          </Box>
-                        </Box>
-                      </CardContent>
-                      <CardActions sx={{ bgcolor: '#f8f9ff', justifyContent: 'space-between' }}>
-                        <Button
-                          size="small"
-                          href={rec.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          endIcon={<Launch />}
-                          sx={{ fontWeight: 'bold' }}
-                          variant="contained"
-                          color="primary"
-                        >
-                          Open Link →
-                        </Button>
-                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                          <Tooltip title="Helpful">
-                            <IconButton
-                              size="small"
-                              color={feedbackSubmitted[rec.id] === 5 ? 'primary' : 'default'}
-                              onClick={() => submitFeedback(rec.id, 5, rec)}
-                            >
-                              <ThumbUp fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Not helpful">
-                            <IconButton
-                              size="small"
-                              color={feedbackSubmitted[rec.id] === 1 ? 'error' : 'default'}
-                              onClick={() => submitFeedback(rec.id, 1, rec)}
-                            >
-                              <ThumbDown fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </Box>
-                      </CardActions>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
-            </Paper>
-          </Zoom>
-        )}
-
-        {/* Learning Insights Dialog */}
-        {/* Authentication Dialog */}
-        <Dialog open={authDialogOpen} onClose={closeAuth} maxWidth="xs" fullWidth>
-          <DialogTitle>{authMode === 'login' ? 'Sign in' : 'Create account'}</DialogTitle>
-          <DialogContent>
-            {!backendConnected && (
-              <Alert severity="warning" sx={{ mb: 2 }}>
-                <Typography variant="body2" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                  Backend Connection Issue
-                </Typography>
-                <Typography variant="caption">
-                  Cannot connect to server at {API_BASE_URL}. Please ensure the backend is running.
-                </Typography>
-              </Alert>
-            )}
-            {authError && <Alert severity="error" sx={{ mb: 1 }}>{authError}</Alert>}
-            {authMode === 'register' && (
-              <Alert severity="info" sx={{ mb: 2 }}>
-                <Typography variant="caption">
-                  Username: 3-50 characters (letters, numbers, _, -)<br />
-                  Password: At least 6 characters
-                </Typography>
-              </Alert>
-            )}
-            <TextField
-              autoFocus
-              margin="dense"
-              label="Username"
-              inputProps={{ 'data-cy': 'auth-username' }}
-              fullWidth
-              value={authForm.username}
-              onChange={(e) => setAuthForm({ ...authForm, username: e.target.value })}
-              disabled={authLoading || !backendConnected}
-              error={authForm.username && validateUsername(authForm.username) !== null}
-              helperText={authForm.username && validateUsername(authForm.username)}
-            />
-            <TextField
-              margin="dense"
-              label="Password"
-              inputProps={{ 'data-cy': 'auth-password' }}
-              type="password"
-              fullWidth
-              value={authForm.password}
-              onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-              disabled={authLoading || !backendConnected}
-              error={authForm.password && validatePassword(authForm.password) !== null}
-              helperText={authForm.password && validatePassword(authForm.password)}
-            />
-            <Box sx={{ display: 'flex', gap: 1, mt: 2, justifyContent: 'space-between', alignItems: 'center' }}>
-              <Button
-                size="small"
-                onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
-                data-cy="auth-toggle"
-                disabled={authLoading}
-              >
-                {authMode === 'login' ? "Create an account" : "Already have an account? Sign in"}
-              </Button>
+            <Box sx={{ mt: 3, textAlign: "center" }}>
               <Button
                 variant="contained"
-                onClick={handleAuthSubmit}
-                disabled={authLoading || !backendConnected}
-                data-cy="auth-submit"
+                size="large"
+                onClick={handleQuery}
+                disabled={loading || !query.trim()}
+                startIcon={loading ? <CircularProgress size={20} /> : <Send />}
               >
-                {authLoading ? 'Working...' : authMode === 'login' ? 'Sign in' : 'Create'}
+                {loading ? "Thinking..." : "Explore"}
               </Button>
             </Box>
-          </DialogContent>
-        </Dialog>
-        {/* Profile Dialog */}
-        <Dialog open={profileOpen} onClose={() => setProfileOpen(false)} maxWidth="xs" fullWidth>
-          <DialogTitle>My Profile</DialogTitle>
-          <DialogContent>
-            {!profileData && <Typography variant="body2">Loading…</Typography>}
-            {profileData && (
-              <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
-                <Avatar sx={{ bgcolor: 'primary.main', width: 56, height: 56 }}>{profileData.username?.[0]?.toUpperCase()}</Avatar>
-                <Box>
-                  <Typography variant="h6">{profileData.username}</Typography>
-                  <Typography variant="caption" color="text.secondary">Member since {new Date(profileData.created_at).toLocaleDateString()}</Typography>
-                </Box>
-              </Box>
-            )}
-            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-              <Button onClick={() => setProfileOpen(false)}>Close</Button>
-            </Box>
-          </DialogContent>
-        </Dialog>
-        {/* Admin / Quiz Management Dialog */}
-        <Dialog open={adminOpen} onClose={() => setAdminOpen(false)} maxWidth="lg" fullWidth>
-          <DialogTitle>Quiz Management</DialogTitle>
-          <DialogContent>
-            {adminError && <Alert severity="error" sx={{ mb: 2 }}>{adminError}</Alert>}
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="h6">Create new quiz</Typography>
-                <TextField fullWidth label="id" sx={{ mt: 1 }} inputProps={{ 'data-cy': 'admin-id' }} value={adminForm.id} onChange={(e) => setAdminForm({ ...adminForm, id: e.target.value })} />
-                <TextField fullWidth label="Title" sx={{ mt: 1 }} inputProps={{ 'data-cy': 'admin-title' }} value={adminForm.title} onChange={(e) => setAdminForm({ ...adminForm, title: e.target.value })} />
-                <TextField fullWidth label="Description" sx={{ mt: 1 }} inputProps={{ 'data-cy': 'admin-desc' }} value={adminForm.description} onChange={(e) => setAdminForm({ ...adminForm, description: e.target.value })} />
-                <Box sx={{ mt: 2 }}>
-                  <Button variant="contained" onClick={createQuizAdmin} data-cy="admin-create">Create quiz</Button>
-                </Box>
-              </Box>
 
-              <Box sx={{ flex: 2 }}>
-                <Typography variant="h6">Existing quizzes</Typography>
-                <Box sx={{ mt: 1 }}>
-                  {adminLoading && <Typography>Loading…</Typography>}
-                  {!adminLoading && adminQuizzes.length === 0 && <Typography>No quizzes found</Typography>}
+            {/* Example Queries */}
+            <Box sx={{ mt: 3 }}>
+              <Typography variant="body2" color="text.secondary">
+                Try:
+              </Typography>
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1 }}>
+                {exampleQueries.map((ex, i) => (
+                  <Chip key={i} label={ex} onClick={() => setQuery(ex)} sx={{ cursor: "pointer" }} />
+                ))}
+              </Box>
+            </Box>
+          </Paper>
+
+          {error && <Alert severity="error" sx={{ mt: 3 }}>{error}</Alert>}
+
+          {/* Results Display */}
+          {directAnswers && (
+            <Box sx={{ mt: 4 }}>
+              {/* Key Words */}
+              {directAnswers.key_words && directAnswers.key_words.length > 0 && (
+                <Paper elevation={2} sx={{ p: 2, mb: 3 }}>
+                  <Typography variant="h6" gutterBottom>
+                    <Lightbulb sx={{ mr: 1, verticalAlign: 'middle' }} />
+                    Key Words Identified
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
+                    {directAnswers.key_words.map((word, i) => (
+                      <Chip key={i} label={word} color="primary" variant="outlined" />
+                    ))}
+                  </Box>
+                </Paper>
+              )}
+
+              {/* Videos Section */}
+              {directAnswers.videos && directAnswers.videos.length > 0 && (
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                  <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                    <VideoLibrary sx={{ mr: 1, color: 'error.main' }} />
+                    Video Tutorials ({directAnswers.total_videos || directAnswers.videos.length})
+                  </Typography>
                   <Grid container spacing={2} sx={{ mt: 1 }}>
-                    {adminQuizzes.map((q) => (
-                      <Grid item xs={12} sm={6} md={4} key={q.id}>
-                        <Card>
+                    {directAnswers.videos.map((video, i) => (
+                      <Grid item xs={12} sm={6} md={4} key={i}>
+                        <Card sx={{ height: '100%', cursor: 'pointer' }} onClick={() => window.open(video.url, '_blank')}>
                           <CardContent>
-                            <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>{q.title}</Typography>
-                            <Typography variant="body2" color="text.secondary">{q.description}</Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <PlayCircle sx={{ mr: 1, color: 'error.main' }} />
+                              <Typography variant="subtitle2" color="text.secondary">
+                                {video.source}
+                              </Typography>
+                            </Box>
+                            <Typography variant="h6" gutterBottom>
+                              {video.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {video.summary}
+                            </Typography>
+                            <Chip
+                              label={`Relevance: ${(video.relevance_score * 100).toFixed(0)}%`}
+                              size="small"
+                              sx={{ mt: 1 }}
+                              color="primary"
+                            />
                           </CardContent>
                           <CardActions>
-                            <Button size="small" onClick={async () => {
-                              // quick edit inline: populate form for editing
-                              setAdminForm({ id: q.id, title: q.title, description: q.description, questions: q.questions || [] });
-                            }}>Edit</Button>
-                            <Button size="small" color="error" onClick={() => deleteQuizAdmin(q.id)}>Delete</Button>
-                            <Button size="small" onClick={() => openQuiz(q)}>Open Quiz</Button>
+                            <Button size="small" startIcon={<Launch />} onClick={(e) => { e.stopPropagation(); window.open(video.url, '_blank'); }}>
+                              Watch Video
+                            </Button>
                           </CardActions>
                         </Card>
                       </Grid>
                     ))}
                   </Grid>
-                </Box>
-              </Box>
+                </Paper>
+              )}
+
+              {/* Courses Section */}
+              {directAnswers.courses && directAnswers.courses.length > 0 && (
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                  <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                    <School sx={{ mr: 1, color: 'primary.main' }} />
+                    Online Courses ({directAnswers.total_courses || directAnswers.courses.length})
+                  </Typography>
+                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                    {directAnswers.courses.map((course, i) => (
+                      <Grid item xs={12} sm={6} md={4} key={i}>
+                        <Card sx={{ height: '100%', cursor: 'pointer' }} onClick={() => window.open(course.url, '_blank')}>
+                          <CardContent>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <Book sx={{ mr: 1, color: 'primary.main' }} />
+                              <Typography variant="subtitle2" color="text.secondary">
+                                {course.source}
+                              </Typography>
+                            </Box>
+                            <Typography variant="h6" gutterBottom>
+                              {course.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {course.summary}
+                            </Typography>
+                          </CardContent>
+                          <CardActions>
+                            <Button size="small" startIcon={<Launch />} onClick={(e) => { e.stopPropagation(); window.open(course.url, '_blank'); }}>
+                              View Course
+                            </Button>
+                          </CardActions>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Paper>
+              )}
+
+              {/* Articles Section */}
+              {directAnswers.articles && directAnswers.articles.length > 0 && (
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                  <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Article sx={{ mr: 1, color: 'info.main' }} />
+                    Articles & Resources ({directAnswers.total_articles || directAnswers.articles.length})
+                  </Typography>
+                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                    {directAnswers.articles.map((article, i) => (
+                      <Grid item xs={12} sm={6} md={4} key={i}>
+                        <Card sx={{ height: '100%', cursor: 'pointer' }} onClick={() => window.open(article.url, '_blank')}>
+                          <CardContent>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <Article sx={{ mr: 1, color: 'info.main' }} />
+                              <Typography variant="subtitle2" color="text.secondary">
+                                {article.source}
+                              </Typography>
+                            </Box>
+                            <Typography variant="h6" gutterBottom>
+                              {article.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {article.summary}
+                            </Typography>
+                            {article.relevance_score && (
+                              <Chip
+                                label={`Relevance: ${(article.relevance_score * 100).toFixed(0)}%`}
+                                size="small"
+                                sx={{ mt: 1 }}
+                                color="info"
+                              />
+                            )}
+                          </CardContent>
+                          <CardActions>
+                            <Button size="small" startIcon={<Launch />} onClick={(e) => { e.stopPropagation(); window.open(article.url, '_blank'); }}>
+                              Read Article
+                            </Button>
+                          </CardActions>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Paper>
+              )}
+
+              {/* Research Papers Section */}
+              {directAnswers.papers && directAnswers.papers.length > 0 && (
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                  <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Description sx={{ mr: 1, color: 'secondary.main' }} />
+                    Research Papers ({directAnswers.total_papers || directAnswers.papers.length})
+                  </Typography>
+                  <Grid container spacing={2} sx={{ mt: 1 }}>
+                    {directAnswers.papers.map((paper, i) => (
+                      <Grid item xs={12} sm={6} md={4} key={i}>
+                        <Card sx={{ height: '100%', cursor: 'pointer' }} onClick={() => window.open(paper.url, '_blank')}>
+                          <CardContent>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                              <Description sx={{ mr: 1, color: 'secondary.main' }} />
+                              <Typography variant="subtitle2" color="text.secondary">
+                                {paper.source}
+                              </Typography>
+                            </Box>
+                            <Typography variant="h6" gutterBottom>
+                              {paper.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                              {paper.summary}
+                            </Typography>
+                          </CardContent>
+                          <CardActions>
+                            <Button size="small" startIcon={<Launch />} onClick={(e) => { e.stopPropagation(); window.open(paper.url, '_blank'); }}>
+                              Read Paper
+                            </Button>
+                          </CardActions>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Paper>
+              )}
+
+              {/* References Section */}
+              {directAnswers.references && directAnswers.references.length > 0 && (
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                  <Typography variant="h5" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+                    <LinkIcon sx={{ mr: 1, color: 'text.secondary' }} />
+                    References & Citations ({directAnswers.total_references || directAnswers.references.length})
+                  </Typography>
+                  <Box sx={{ mt: 2 }}>
+                    {directAnswers.references.map((ref, i) => (
+                      <Card key={i} sx={{ mb: 1, cursor: 'pointer' }} onClick={() => ref.url && window.open(ref.url, '_blank')}>
+                        <CardContent sx={{ py: 1.5 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'start' }}>
+                            <LinkIcon sx={{ mr: 1, mt: 0.5, color: 'text.secondary' }} />
+                            <Box sx={{ flex: 1 }}>
+                              <Typography variant="body2" fontWeight="medium">
+                                {ref.title}
+                              </Typography>
+                              {ref.url && (
+                                <Typography variant="caption" color="text.secondary" sx={{ wordBreak: 'break-all' }}>
+                                  {ref.url}
+                                </Typography>
+                              )}
+                            </Box>
+                            {ref.url && (
+                              <Button size="small" startIcon={<Launch />} onClick={(e) => { e.stopPropagation(); window.open(ref.url, '_blank'); }}>
+                                Open
+                              </Button>
+                            )}
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </Box>
+                </Paper>
+              )}
+
+              {/* Summary */}
+              <Paper elevation={1} sx={{ p: 2, mt: 3, bgcolor: 'primary.light', color: 'primary.contrastText' }}>
+                <Typography variant="body1">
+                  <strong>Found {directAnswers.total_sources || 0} resources</strong> from multiple sources:
+                  {directAnswers.total_videos > 0 && ` ${directAnswers.total_videos} videos,`}
+                  {directAnswers.total_courses > 0 && ` ${directAnswers.total_courses} courses,`}
+                  {directAnswers.total_articles > 0 && ` ${directAnswers.total_articles} articles,`}
+                  {directAnswers.total_papers > 0 && ` ${directAnswers.total_papers} papers,`}
+                  {directAnswers.total_references > 0 && ` ${directAnswers.total_references} references`}
+                </Typography>
+              </Paper>
             </Box>
-            <Box className="list-accent" />
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setAdminOpen(false)}>Close</Button>
-            <Button variant="contained" onClick={() => setAdminOpen(false)}>Done</Button>
-          </DialogActions>
-        </Dialog>
-        {/* Quiz Runner Dialog */}
+          )}
+        </Container>
+
+
+        {/* Quiz Dialog */}
         <Dialog open={quizOpen} onClose={closeQuiz} maxWidth="sm" fullWidth>
-          <DialogTitle>{quizData ? quizData.title : 'Quiz'}</DialogTitle>
+          <DialogTitle>{quizData?.title || "Quiz"}</DialogTitle>
           <DialogContent>
-            {!quizData && <Typography>Loading quiz…</Typography>}
             {quizData && quizScore === null && (
-              <Box sx={{ mt: 1 }}>
-                <Typography variant="subtitle1" sx={{ mb: 1 }}>{quizData.questions[quizIndex].question}</Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2 }}>
-                  {quizData.questions[quizIndex].choices.map((c, idx) => (
-                    <Button
-                      key={idx}
-                      variant={quizAnswers[quizData.questions[quizIndex].id] === idx ? 'contained' : 'outlined'}
-                      onClick={() => selectAnswer(quizData.questions[quizIndex].id, idx)}
-                    >
-                      {c}
-                    </Button>
-                  ))}
+              <>
+                <Box sx={{ mb: 2 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    Question {quizIndex + 1} of {quizData.questions.length}
+                  </Typography>
+                  <Typography variant="h6" gutterBottom sx={{ mt: 1 }}>
+                    {quizData.questions[quizIndex]?.question}
+                  </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
-                  <Button disabled={quizIndex === 0} onClick={() => setQuizIndex(i => Math.max(0, i - 1))}>Previous</Button>
-                  {quizIndex < quizData.questions.length - 1 ? (
-                    <Button onClick={() => setQuizIndex(i => Math.min(quizData.questions.length - 1, i + 1))}>Next</Button>
+                {(quizData.questions[quizIndex]?.options || quizData.questions[quizIndex]?.choices || []).map((choice, i) => (
+                  <Button
+                    key={i}
+                    fullWidth
+                    variant={quizAnswers[quizData.questions[quizIndex].id] === i ? "contained" : "outlined"}
+                    onClick={() => selectAnswer(quizData.questions[quizIndex].id, i)}
+                    sx={{ my: 1 }}
+                  >
+                    {choice}
+                  </Button>
+                ))}
+                <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
+                  <Button disabled={quizIndex === 0} onClick={() => setQuizIndex((i) => i - 1)}>
+                    Previous
+                  </Button>
+                  {quizIndex === quizData.questions.length - 1 ? (
+                    <Button variant="contained" onClick={submitQuiz}>
+                      Submit Quiz
+                    </Button>
                   ) : (
-                    <Button variant="contained" onClick={submitQuiz}>Submit</Button>
+                    <Button onClick={() => setQuizIndex((i) => i + 1)}>Next</Button>
                   )}
+                </Box>
+              </>
+            )}
+
+            {quizScore && !quizScore.error && (
+              <Box>
+                {/* Score Summary */}
+                <Box textAlign="center" sx={{ mb: 4 }}>
+                  <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Your Score: {quizScore.score}/{quizScore.total}
+                  </Typography>
+                  <Typography variant="h5" color="primary" gutterBottom>
+                    {quizScore.percentage}% - {quizScore.grade}
+                  </Typography>
+
+                  {/* Progress Bar */}
+                  <Box sx={{ mt: 2, mb: 2 }}>
+                    <LinearProgress
+                      variant="determinate"
+                      value={quizScore.percentage}
+                      sx={{ height: 20, borderRadius: 1 }}
+                      color={quizScore.percentage >= 70 ? 'success' : quizScore.percentage >= 50 ? 'warning' : 'error'}
+                    />
+                  </Box>
+
+                  {/* Summary Stats */}
+                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 3, mt: 3 }}>
+                    <Box textAlign="center">
+                      <Typography variant="h6" color="success.main">
+                        {quizScore.correct_answers || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Correct
+                      </Typography>
+                    </Box>
+                    <Box textAlign="center">
+                      <Typography variant="h6" color="error.main">
+                        {quizScore.incorrect_answers || 0}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        Incorrect
+                      </Typography>
+                    </Box>
+                    {quizScore.unanswered > 0 && (
+                      <Box textAlign="center">
+                        <Typography variant="h6" color="text.secondary">
+                          {quizScore.unanswered}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          Unanswered
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+
+                {/* Detailed Question Results */}
+                {quizScore.question_results && quizScore.question_results.length > 0 && (
+                  <Box sx={{ mt: 4 }}>
+                    <Typography variant="h6" gutterBottom>
+                      Detailed Results:
+                    </Typography>
+                    {quizScore.question_results.map((result, idx) => (
+                      <Card
+                        key={idx}
+                        sx={{
+                          mb: 2,
+                          border: result.is_correct ? '2px solid #10b981' : '2px solid #ef4444',
+                          bgcolor: result.is_correct ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)'
+                        }}
+                      >
+                        <CardContent>
+                          <Box sx={{ display: 'flex', alignItems: 'start', mb: 1 }}>
+                            {result.is_correct ? (
+                              <CheckCircle sx={{ color: 'success.main', mr: 1, mt: 0.5 }} />
+                            ) : (
+                              <Typography sx={{ color: 'error.main', mr: 1, fontWeight: 'bold' }}>✗</Typography>
+                            )}
+                            <Typography variant="h6" sx={{ flex: 1 }}>
+                              Question {idx + 1}: {result.question}
+                            </Typography>
+                          </Box>
+
+                          <Box sx={{ ml: 4, mt: 1 }}>
+                            <Typography variant="body2" color="text.secondary">
+                              <strong>Your Answer:</strong> {result.user_answer}
+                            </Typography>
+                            {!result.is_correct && (
+                              <Typography variant="body2" color="success.main" sx={{ mt: 0.5 }}>
+                                <strong>Correct Answer:</strong> {result.correct_answer}
+                              </Typography>
+                            )}
+                            {result.explanation && (
+                              <Paper elevation={0} sx={{ mt: 1, p: 1.5, bgcolor: 'rgba(0, 0, 0, 0.02)' }}>
+                                <Typography variant="body2">
+                                  <strong>Explanation:</strong> {result.explanation}
+                                </Typography>
+                              </Paper>
+                            )}
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </Box>
+                )}
+
+                <Box textAlign="center" sx={{ mt: 4 }}>
+                  <Button variant="contained" onClick={closeQuiz} size="large">
+                    Close Quiz
+                  </Button>
                 </Box>
               </Box>
             )}
 
-            {quizData && quizScore && (
-              <Box sx={{ mt: 2, textAlign: 'center' }}>
-                <Typography variant="h5" sx={{ fontWeight: 'bold' }}>Results</Typography>
-                <Typography variant="body1" sx={{ mt: 1 }}>You scored {quizScore.correct} out of {quizScore.total}</Typography>
-                <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 2 }}>
-                  <Button variant="outlined" onClick={() => { setQuizIndex(0); setQuizAnswers({}); setQuizScore(null); }}>Retake</Button>
-                  <Button variant="contained" onClick={closeQuiz}>Close</Button>
-                </Box>
+            {quizScore && quizScore.error && (
+              <Box textAlign="center">
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {quizScore.error}
+                </Alert>
+                <Button variant="contained" onClick={closeQuiz}>
+                  Close
+                </Button>
               </Box>
             )}
           </DialogContent>
         </Dialog>
-        <Dialog
-          open={learningInsights !== null}
-          onClose={() => setLearningInsights(null)}
-          maxWidth="md"
-          fullWidth
-        >
+
+        {/* Simple Login Dialog - Optional */}
+        <Dialog open={showLogin} onClose={() => setShowLogin(false)} maxWidth="sm" fullWidth>
           <DialogTitle>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Insights sx={{ color: 'primary.main' }} />
-              Learning Insights
+              <School color="primary" />
+              <Typography variant="h6">Login to Elimu Hub</Typography>
             </Box>
           </DialogTitle>
           <DialogContent>
-            {learningInsights && (
-              <Grid container spacing={3} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6}>
-                  <Card variant="outlined" sx={{ p: 2 }}>
-                    <Typography variant="h6" gutterBottom>Total Feedback</Typography>
-                    <Typography variant="h4" color="primary">
-                      {learningInsights.total_feedback_count}
-                    </Typography>
-                  </Card>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Card variant="outlined" sx={{ p: 2 }}>
-                    <Typography variant="h6" gutterBottom>Average Rating</Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Star sx={{ color: 'warning.main' }} />
-                      <Typography variant="h4">
-                        {learningInsights.average_rating.toFixed(1)}/5.0
-                      </Typography>
-                    </Box>
-                  </Card>
-                </Grid>
-                <Grid item xs={12}>
-                  <Typography variant="h6" gutterBottom>Popular Learning Level</Typography>
-                  <Chip
-                    label={learningInsights.popular_learning_level}
-                    color="primary"
-                    sx={{ fontSize: '1rem', p: 2 }}
-                  />
-                </Grid>
-                {learningInsights.top_concepts && learningInsights.top_concepts.length > 0 && (
-                  <Grid item xs={12}>
-                    <Typography variant="h6" gutterBottom>Most Popular Concepts</Typography>
-                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-                      {learningInsights.top_concepts.map((concept, idx) => (
-                        <Chip key={idx} label={concept} />
-                      ))}
-                    </Box>
-                  </Grid>
-                )}
-              </Grid>
-            )}
+            <Box sx={{ pt: 2 }}>
+              <TextField
+                fullWidth
+                label="Username"
+                value={loginForm.username}
+                onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
+                margin="normal"
+                autoFocus
+              />
+              <TextField
+                fullWidth
+                label="Password"
+                type="password"
+                value={loginForm.password}
+                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                margin="normal"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSimpleLogin();
+                  }
+                }}
+              />
+              <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
+                Note: Login is optional. You can use the system without logging in.
+              </Typography>
+            </Box>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setLearningInsights(null)}>Close</Button>
+            <Button onClick={() => setShowLogin(false)}>Cancel</Button>
+            <Button
+              variant="contained"
+              onClick={handleSimpleLogin}
+              disabled={!loginForm.username || !loginForm.password}
+            >
+              Login
+            </Button>
           </DialogActions>
         </Dialog>
-      </Container>
-
-      {/* Footer */}
-      <Box sx={{ bgcolor: 'primary.main', color: 'white', py: 4, mt: 8 }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <School sx={{ fontSize: 32, mr: 2 }} />
-                <Typography variant="h5" sx={{ fontWeight: 'bold' }}>
-                  Elimu Hub
-                </Typography>
-              </Box>
-              <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                Your intelligent learning companion powered by EnoTech
-              </Typography>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <Typography variant="h6" gutterBottom>
-                Features
-              </Typography>
-              <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                • AI-Powered Recommendations<br />
-                • Personalized Learning Paths<br />
-                • Local Context Integration<br />
-                • Multi-level Learning Support
-              </Typography>
-            </Grid>
-          </Grid>
-          <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(255,255,255,0.2)', textAlign: 'center' }}>
-            <Typography variant="body2" sx={{ opacity: 0.8 }}>
-              2025 Elimu Hub. Powered by EnoTech
-            </Typography>
-          </Box>
-        </Container>
       </Box>
-    </Box>
+    </ThemeProvider>
   );
 }
 

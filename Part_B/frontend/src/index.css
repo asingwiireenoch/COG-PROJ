@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
 * {
   margin: 0;
@@ -8,17 +8,19 @@
 
 body {
   margin: 0;
-  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(to bottom, #f3fff4 0%, #ffffff 100%);
+  background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 30%, #f1f5f9 60%, #ecfdf5 100%);
   min-height: 100vh;
+  color: #0f172a;
+  line-height: 1.7;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: 'Courier New', source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
 
@@ -27,13 +29,130 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Selection color */
+/* Educational Selection */
 ::selection {
-  background-color: #10b981;
+  background-color: #2563eb;
   color: white;
 }
 
 ::-moz-selection {
-  background-color: #10b981;
+  background-color: #2563eb;
   color: white;
+}
+
+/* Educational Focus */
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Remove default button styles */
+button {
+  font-family: inherit;
+}
+
+/* Educational Link Styles */
+a {
+  color: #2563eb;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  font-weight: 500;
+}
+
+a:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+/* Educational Image Styles */
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Educational List Styles */
+ul, ol {
+  padding-left: 24px;
+}
+
+li {
+  margin-bottom: 8px;
+  line-height: 1.7;
+}
+
+/* Educational Table Styles */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  font-weight: 600;
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+/* Educational Code Styles */
+code {
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: #1e40af;
+  font-weight: 500;
+}
+
+pre {
+  background: #f1f5f9;
+  padding: 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  font-family: 'Courier New', monospace;
+  line-height: 1.6;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  color: #0f172a;
+}
+
+/* Educational Blockquote */
+blockquote {
+  border-left: 4px solid #2563eb;
+  padding-left: 20px;
+  margin: 24px 0;
+  font-style: italic;
+  color: #475569;
+  background: #eff6ff;
+  padding: 16px 20px;
+  border-radius: 8px;
+}
+
+/* Educational HR */
+hr {
+  border: none;
+  border-top: 2px solid #e2e8f0;
+  margin: 32px 0;
+}
+
+/* Educational Print Styles */
+@media print {
+  body {
+    background: white;
+  }
+  
+  button, .no-print {
+    display: none !important;
+  }
 }
